@@ -205,6 +205,67 @@ Context7 natively. It does not open a login browser. Unrecognized existing RTK
 is preserved and reported as a failed prerequisite. Concurrent bootstrap is locked;
 states are awaiting-trust, installing, ready and failed.
 
+### Pause or fully disable NDA Harness for one project
+
+`"enabled": false` in `.nda-harness/config.json` is a **runtime pause**. Hooks
+return without workflow context, harness commands stop, the harness test gate is
+skipped, and the agent must not apply NDA Harness workflows, readiness gates,
+RTK or Context7 requirements, skills, or MCP/memory behavior. The plugin remains
+installed, however, so the client can still discover its components or load a
+minimal rule before that flag is checked. Plugin code cannot remove text already
+placed in an existing session's model context.
+
+For a true project-level unload, use the client's plugin activation setting and
+start a new session. Use the exact installed identity shown by the client; the
+marketplace installation in this guide is `nda-harness@nda-harness-internal`,
+while contributor builds commonly use `nda-harness@nda-harness-local`.
+
+**Codex:** add this to the trusted repository's `.codex/config.toml`:
+
+```toml
+[plugins."nda-harness@nda-harness-internal"]
+enabled = false
+```
+
+Codex documents this override for local-marketplace plugins. Workspace/admin
+managed installations use their managed activation state and may require an
+administrator exception.
+
+**Claude Code, shared with the repository:** add this to
+`.claude/settings.json`:
+
+```json
+{
+  "enabledPlugins": {
+    "nda-harness@nda-harness-internal": false
+  }
+}
+```
+
+For a personal, normally gitignored override in only this checkout, put the same
+entry in `.claude/settings.local.json`, or run:
+
+```sh
+claude plugin disable nda-harness@nda-harness-internal --scope local
+```
+
+Use `--scope project` instead when the disable should be shared. A plugin forced
+on by managed settings cannot be disabled at project or local scope.
+
+**Cursor:** open **Customize → Plugins**, select **NDA Harness**, and disable it
+for the project/workspace scope if that scope is offered; reload the window and
+start a new agent conversation. Cursor currently has no verified repository-file
+equivalent to the Codex or Claude settings above for this team-marketplace
+package. If the installed Cursor version exposes only team/account activation,
+a true per-project unload requires an administrator/client capability; use the
+runtime pause meanwhile and do not claim that it removed plugin prompt context.
+
+Do not ask NDA Harness to edit host plugin settings automatically. Those files
+can contain unrelated configuration, identities vary by installation, managed
+policy may override them, and an unloaded plugin cannot provide its own re-enable
+command. Re-enable it through the same native client control, then start a new
+session and run `nda-setup` if project readiness needs to be restored.
+
 Cursor startup is asynchronous. Its always-applied rule and explicit context
 skills check readiness before dependent work. Claude Code waits for SessionStart
 before the first response and repeats that context on UserPromptSubmit. Its

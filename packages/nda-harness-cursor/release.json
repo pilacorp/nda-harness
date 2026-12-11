@@ -31,7 +31,7 @@
     "pack/templates/developer-spec.md": "aa495e527dd0ecdd7c3eb60a85d4bff71b6319fcaccbd4c2373fb19295430b4c",
     "pack/templates/task-record.md": "74bf4a853572c0c8583c18c5559557d9d7e73b8c830f2a147670d06a8078833d",
     "pack/workflow.md": "1a306ffb274075b108528e33ea7752e99de3280e5e6072ce36124435b761a313",
-    "rules/nda-harness.mdc": "4fe422d6132cc55fcc02b0d73a78dd15d8aeb6fa257616e3239e2888f35071c2",
+    "rules/nda-harness.mdc": "acf19285c58caf5dd31166cf09d37c6fc4b22e8c479fa9a850a2fd225c8aabbd",
     "scripts/nda_harness/__init__.py": "c3908d08444f8177e48c35389bb3a057804d18b5c0dff42ca5a7792e6b43d5a1",
     "scripts/nda_harness/bank_select.py": "0a41ec9c9b40e3bd790880ba1d1d2f0fcefcdee06960bef9bf2c7684c7516379",
     "scripts/nda_harness/bundled.py": "2547caec9a0cc13e1727eeac9e0b4a21b086ede2101277d8c129b70505062558",

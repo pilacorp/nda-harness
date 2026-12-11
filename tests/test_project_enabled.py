@@ -103,5 +103,20 @@ class ProjectEnabledTests(unittest.TestCase):
         rule = (ROOT / 'plugin/rules/nda-harness.mdc').read_text()
         self.assertIn(MESSAGE, rule)
         self.assertIn('nda-setup', rule)
+        self.assertIn('does not unload the plugin', rule)
+        disabled_clause = rule.split('A missing `enabled` field', 1)[0]
+        self.assertIn('Do not apply any NDA Harness workflow', disabled_clause)
+        self.assertIn('RTK requirement', disabled_clause)
+        self.assertIn('Context7 requirement', disabled_clause)
+        self.assertNotIn('Keep running shell commands through RTK', disabled_clause)
         built = (self.package / 'rules/nda-harness.mdc').read_text()
         self.assertIn(MESSAGE, built)
+
+    def test_operations_document_native_full_disable_without_claiming_cursor_file_support(self):
+        operations = (ROOT / 'docs/plugin-operations.md').read_text()
+        self.assertIn('runtime pause', operations)
+        self.assertIn('[plugins."nda-harness@nda-harness-internal"]', operations)
+        self.assertIn('"enabledPlugins"', operations)
+        self.assertIn('.claude/settings.local.json', operations)
+        self.assertIn('Cursor currently has no verified repository-file', operations)
+        self.assertIn('start a new session', operations)

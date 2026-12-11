@@ -58,6 +58,10 @@ A pending native check is not completed onboarding. A helper exit code of `3`
 means native checks remain pending; `2` indicates a configuration, prerequisite,
 integrity, or ownership problem. Use `nda-setup` to recover and verify again.
 See [project setup details](plugin-operations.md#first-trusted-session-and-project-setup).
+To pause harness behavior or fully unload the plugin for only one repository,
+follow [pause or full disable](plugin-operations.md#pause-or-fully-disable-nda-harness-for-one-project).
+The committed `"enabled": false` flag is only a runtime pause; it cannot remove
+plugin instructions already loaded by the client.
 
 ## 2. Authenticate with Hindsight
 

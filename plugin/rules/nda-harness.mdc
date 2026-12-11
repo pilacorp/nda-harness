@@ -3,7 +3,7 @@ description: NDA Harness workflow and readiness for every project
 alwaysApply: true
 ---
 
-When `.nda-harness/config.json` for the project you are working in contains `"enabled": false`, that project is off. Keep running shell commands through RTK and keep using Context7 for library documentation. Do not follow the rest of this rule. Do not query NDA RAG or Hindsight. Do not run harness skills. If the user invokes `nda-setup`, run that skill; it writes `"enabled": true` and may call `select-bank` when the profile has no bank id. If the user invokes any other harness command, reply with exactly: NDA Harness is disabled on the project.
+When `.nda-harness/config.json` for the project you are working in contains `"enabled": false`, NDA Harness is paused for that project. Do not apply any NDA Harness workflow, readiness gate, RTK requirement, Context7 requirement, skill, MCP behavior, memory behavior, or instruction from the rest of this rule. Do not query NDA RAG or Hindsight. If the user invokes `nda-setup`, run that skill; it writes `"enabled": true` and may call `select-bank` when the profile has no bank id. If the user invokes any other harness command, reply with exactly: NDA Harness is disabled on the project. This pause does not unload the plugin or remove this rule from model context; full disablement requires the client's project-level plugin control and a new session.
 
 A missing `enabled` field means the project is on. `"enabled": true` means the project is on.
 
