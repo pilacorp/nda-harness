@@ -90,7 +90,7 @@ class ProjectEnabledTests(unittest.TestCase):
     def test_verify_and_skill_selection_reply_disabled(self):
         self.write_config(self.project, enabled=False)
         binary = str(self.package / 'bin/nda-plugin')
-        for command in (['verify'], ['select-skills', '--session', 'quiet'], ['session-bootstrap']):
+        for command in (['verify'], ['select-specialists', '--session', 'quiet'], ['session-bootstrap']):
             with self.subTest(command=command[0]):
                 run = subprocess.run(
                     [binary, *command, '--client', 'cursor', '--project', str(self.project)],

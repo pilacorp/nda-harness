@@ -23,8 +23,7 @@ For fast completion also record final head, owner review comment and CI evidence
 ## Documentation and unresolved decisions
 
 <Doc impact, selected skills and reasons, blockers, risks and remaining work.
-For Jev outage record local-agent, catalog revision, selected IDs and human
-decisions. Only record a Jev cache entry when the server actually made one.>
+Record local-agent, catalog revision, selected IDs and any human clarification.>
 
 For a bug fix, set `Type: bugfix` only when restoring established intended behavior.
 Verify and record the live issue's `bug` label or `Type: bugfix` body field at

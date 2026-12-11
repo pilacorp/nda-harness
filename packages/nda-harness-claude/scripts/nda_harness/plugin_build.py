@@ -15,7 +15,7 @@ import zipfile
 from .files import digest, guard_path, json_bytes
 from .bundled import WHEEL as TOMLKIT_WHEEL, SHA256 as TOMLKIT_SHA256
 from .memory import NDA_HINDSIGHT, SYSTEMS, hindsight_services, auth_guidance
-from .skill_selection import render_outage_guide, selection_guidance
+from .skill_selection import selection_guidance
 
 CLIENTS = ('codex', 'cursor', 'claude')
 RELEASE_VERSION = '0.0.16'
@@ -26,8 +26,7 @@ SUPERPOWERS_ARCHIVE = 'superpowers-bb92a777.tar.gz'
 SUPERPOWERS_SHA256 = '496b576d4a4a62c0d72cce4a9e99ff46c57026c07fe503931cbb8afd33006cf2'
 RUNTIME = ('__init__.py', 'plugin_build.py', 'plugin_runtime.py', 'project.py',
            'dependencies.py', 'files.py', 'hooks.py', 'bundled.py', 'memory.py',
-           'credentials.py', 'openrouter.py', 'skill_selection.py', 'usage.py',
-           'bank_select.py', 'jev_mcp.py', 'mcp_error_log.py', 'workflow.py')
+           'skill_selection.py', 'usage.py', 'bank_select.py', 'mcp_error_log.py', 'workflow.py')
 REPOSITORY_URL = 'https://github.com/pilacorp/nda-harness'
 USAGE_HOME_URL = REPOSITORY_URL + '/blob/dev/docs/usage-report.md'
 
@@ -181,8 +180,6 @@ def build(source, destination, client, endpoint=None, *, local_test=False, memor
         root.mkdir()
         for directory in ('pack', 'skills'):
             copy_assets(source, root, directory)
-        outage = root / 'pack/jev-outage.md'
-        outage.write_text(render_outage_guide(outage.read_text(), root / 'skills'))
         for module in RUNTIME:
             write(root, 'scripts/nda_harness/' + module, (source / 'scripts/nda_harness' / module).read_bytes())
         if digest((source / 'vendor' / TOMLKIT_WHEEL).read_bytes()) != TOMLKIT_SHA256:
@@ -240,15 +237,6 @@ def build(source, destination, client, endpoint=None, *, local_test=False, memor
         if any(not isinstance(name, str) or re.fullmatch(r'[a-zA-Z0-9_:@/.-]+', name) is None for name in servers):
             raise ValueError('MCP server identifiers must not contain spaces or unsupported characters; use a separate display label.')
         variable = {'codex': '${PLUGIN_ROOT}', 'cursor': '${CURSOR_PLUGIN_ROOT}', 'claude': '${CLAUDE_PLUGIN_ROOT}'}[client]
-        jev_args = ['selection-mcp', '--client', client]
-        if client == 'codex':
-            # The legacy Codex loader resolves relative cwd but does not expand command placeholders.
-            servers['nda-harness-jev'] = {'command': '/bin/sh', 'cwd': '.',
-                                          'args': ['bin/nda-plugin', *jev_args]}
-        else:
-            servers['nda-harness-jev'] = {'command': variable + '/bin/nda-plugin', 'args': jev_args}
-        if client in ('codex', 'claude'):
-            servers['nda-harness-jev']['type'] = 'stdio'
         write(root, 'mcp.json' if client == 'cursor' else '.mcp.json', json_bytes({'mcpServers': servers}))
         def command(operation):
             return f'"{variable}/bin/nda-plugin" hook --client {client} --event {operation}'
@@ -265,7 +253,7 @@ def build(source, destination, client, endpoint=None, *, local_test=False, memor
                                for event in ('SessionStart', 'UserPromptSubmit', 'PreCompact')}}
         write(root, 'hooks/hooks.json', json_bytes(hooks))
         # Client-bound wrapper skills never offer a client/scope selection menu.
-        for name in ('nda-setup', 'nda-verify', 'session-bootstrap', 'hindsight-memory', 'task-prepare', 'context-refresh', 'context-checkpoint', 'context-resume', 'skill-selection'):
+        for name in ('nda-setup', 'nda-verify', 'session-bootstrap', 'hindsight-memory', 'task-prepare', 'context-refresh', 'context-checkpoint', 'context-resume'):
             path = root / 'skills' / name / 'SKILL.md'
             path.write_text(path.read_text().replace('@CLIENT@', client).replace('@ROOT@', variable)
                             .replace('@AUTH_GUIDANCE@', auth_guidance(client)).replace('@SELECTION_GUIDANCE@', selection_guidance(client)))

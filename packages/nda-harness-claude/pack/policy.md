@@ -48,8 +48,8 @@ pre-commit test gate must not call RAG or memory.
 For failed Hindsight calls and failed NDA RAG `search_docs` or `get_page` calls,
 use the packaged `nda-plugin mcp-error-record` with the client, server, operation,
 and allowlisted error code. Use the same fallback for observed startup failures
-that no native diagnostic handler recorded. The Jev server and the Hindsight
-`memory-status` command record their own failures. Keep raw payloads out of
+that no native diagnostic handler recorded. The Hindsight `memory-status`
+command records its own failures. Keep raw payloads out of
 recorder inputs. Empty successful results do not count as failures. Use
 `unavailable` for missing tools, without inferring an OAuth failure. Continue
 existing recovery if the local write fails.
@@ -71,10 +71,9 @@ in that profile is chosen during setup. It is not derived from the Git remote. A
 `task.md`; an ignored task is still available to local context operations.
 Share reviewed handoff facts explicitly when needed.
 
-Daily specialist selection uses the local `nda-harness-jev` MCP server:
-`select_skills`, human uncertainty confirmation through `record_selection`, then
-`load_selected_skills`. Only `selection_verify` with explicit `live: true` is a
-paid synthetic check. Credential administration stays in a normal local terminal.
-On confirmed MCP outage, report `jev_mcp_unavailable` and follow the installed
-`pack/jev-outage.md` for local-agent selection. Selection precedes delegation
+Daily specialist selection is local and metadata-first. Read
+`skills/catalog.json`, answer every applicability question with a Boolean choice
+from the agreed assignment, ask the user only for genuine ambiguity, validate
+with `select-specialists`, and load only selected bodies with `load-specialists`.
+Selection precedes delegation
 and never grants implementation or workflow approval.

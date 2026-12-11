@@ -169,10 +169,9 @@ default memory when available, report degradation and never claim saves or auto-
 fallback content later. Keep local handoffs in sanitized ignored task records;
 share reviewed handoff facts explicitly when another clone needs them.
 
-Daily specialist selection uses the local `nda-harness-jev` MCP server:
-`select_skills`, human uncertainty confirmation through `record_selection`, then
-`load_selected_skills`. Only `selection_verify` with explicit `live: true` is a
-paid synthetic check. Credential administration stays in a normal local terminal.
-On confirmed MCP outage, report `jev_mcp_unavailable` and follow the installed
-`pack/jev-outage.md` for local-agent selection. Selection precedes delegation
+Daily specialist selection is local and metadata-first. Read
+`skills/catalog.json`, answer every applicability question with a Boolean choice
+from the agreed assignment, ask the user only for genuine ambiguity, validate
+with `select-specialists`, and load only selected bodies with `load-specialists`.
+Selection precedes delegation
 and never grants implementation or workflow approval.

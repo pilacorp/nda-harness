@@ -40,7 +40,12 @@ or switching clients use context-resume and reconcile the current checkout/task.
 Do not reconstruct authority from transcripts, branch names or memory. Explicit
 skills remain the fallback for missing, disabled or delayed native hooks.
 
-Specialist skills are selected by the local Jev helper. When no OpenRouter key is saved, that helper gives the same questions to the coding agent already running the session and stores the answer as `local-agent`. Run `selection-setup` in a local terminal on each client when a key is available. The OpenRouter key is one file at `~/.nda-harness/skill-selection/openrouter-key`, shared by Codex, Cursor, and Claude, and ignored by Git. Use `selection-migrate` once when an older Keychain item remains. A later client can answer no when asked to replace the saved key; that keeps the key and finishes setup. That terminal, and `selection-verify` in a terminal, answer with a sentence, not JSON. Daily agent use goes through the local `nda-harness-jev` MCP tools `select_skills`, `record_selection`, `load_selected_skills`, and `selection_verify`; ordinary shell restrictions remain active. Terminal setup remains separate. On confirmed MCP outage, report `jev_mcp_unavailable` and use the verified installed catalog for local-agent selection. See [skill selection](skill-selection.md). This key is not the Hindsight server key, and selection does not grant approval.
+Specialist skills use local metadata-first selection. The coding agent reads only
+`skills/catalog.json`, answers every applicability question with a Boolean
+choice, asks the user only for genuine ambiguity, validates with
+`select-specialists`, and loads only selected bodies with `load-specialists`.
+There is no selection credential, MCP server, network request, cache, or setup
+command. See [skill selection](skill-selection.md). Selection does not grant approval.
 
 Hindsight is optional. Authenticate from plugin details using native MCP controls;
 no provider settings or credentials belong in the harness. After authentication,

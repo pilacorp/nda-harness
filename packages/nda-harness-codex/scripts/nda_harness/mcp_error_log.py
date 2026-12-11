@@ -8,28 +8,14 @@ import stat
 
 from nda_harness.files import Conflict, guard_path
 
-JEV = 'nda-harness-jev'
 HINDSIGHT = 'nda-harness-hindsight'
 RAG = 'nda-harness-nda-rag'
 OPERATIONS = {
-    JEV: ('startup', 'select_skills', 'record_selection', 'load_selected_skills', 'selection_verify'),
     HINDSIGHT: ('startup', 'list_banks', 'create_bank', 'recall', 'retain', 'reflect'),
     RAG: ('startup', 'search_docs', 'get_page', 'list_pages'),
 }
 ERROR_CODES = ('timeout', 'transport_error', 'authentication_required', 'invalid_response',
                'unknown_error', 'unavailable', 'rate_limited', 'invalid_request', 'local_state_error')
-JEV_CODES = {
-    'authorization_failed': 'authentication_required',
-    'credential_missing': 'authentication_required',
-    'credential_unavailable': 'local_state_error',
-    'private_state_unavailable': 'local_state_error',
-    'package_integrity_failed': 'local_state_error',
-    'invalid_task_input': 'invalid_request',
-    'invalid_provider_response': 'invalid_response',
-    'response_too_large': 'invalid_response',
-    'provider_unavailable': 'transport_error',
-    'rate_limited': 'rate_limited',
-}
 
 
 def _version(package):

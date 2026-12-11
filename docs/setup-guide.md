@@ -12,8 +12,8 @@ Hindsight authentication in each client you use.
   team marketplaces require Teams or Enterprise and an administrator's setup.
 - Prepare a non-watch unit test command for your project, such as
   `npm run test:unit`, or explicitly choose **Skip**.
-- Have a personal OpenRouter key available for skill selection. Hindsight sign-in
-  is separate; its server-side OpenRouter key is managed by the server owner.
+- Hindsight's server-side OpenRouter key is managed by the server owner. No
+  developer OpenRouter credential is needed for specialist selection.
 
 ## 1. Set up NDA Harness
 
@@ -97,61 +97,15 @@ Codex sign-in control or other recovery paths, follow
 [manual authentication recovery](plugin-operations.md#authentication-reports-and-manual-recovery).
 Do not copy credentials between clients or delete credential files to retry.
 
-## 3. Set up the skill selection flow
+## 3. Specialist selection
 
-The plugin uses Jev (`typesafe/jev-1.14`) through OpenRouter to choose optional
-specialists. Your personal OpenRouter key stays in
-`~/.nda-harness/skill-selection/openrouter-key` and is ignored by Git. It is
-separate from Hindsight authentication and the server's OpenRouter key. If an
-older install still has the key in Keychain, run `selection-migrate` once before
-setup.
-
-1. In the project chat, run:
-
-   ```text
-   /skill-selection
-   ```
-
-   That command opens macOS Terminal in the project directory and starts key
-   setup. Leave the Terminal window focused. The chat cannot show the hidden
-   prompt. The global `nda-harness` command does not set up skill selection; it
-   only runs project `setup` and `verify`.
-2. Enter your personal OpenRouter key at the hidden Terminal prompt. Do not put
-   it in chat, a command argument, or a project file. Success prints:
-
-   ```text
-   OpenRouter key saved.
-   ```
-
-   Running `/skill-selection` again asks before replacing a saved key. Answering
-   no keeps the saved key, prints `The saved OpenRouter key was kept.`, and
-   finishes setup.
-3. Enable/trust the installed plugin's local `nda-harness-jev` MCP server through
-   the client's native controls, then reload if discovery requires it. Return to
-   chat and call `selection_verify` for an offline package/key check. This does
-   not verify API authorization or account credit. For an explicitly requested
-   paid synthetic check, use `selection_verify` with `live: true`.
-4. Give the agent a concrete assignment. It calls MCP `select_skills` with the
-   absolute project directory, session, and task JSON, then
-   `load_selected_skills` with the same values. Only the loader returns bodies.
-   Ordinary shell restrictions remain in place.
-
-Selection sends bounded task text and catalog metadata to OpenRouter. The current
-specialists are Diagram Design, UI/UX Pro Max, Vietnamese official wording, and Vietnamese tech writing.
-An empty selection is valid. When a score is strictly between 0.20 and 0.80, the agent
-asks whether to load that skill and stores the answer in the local Jev cache.
-Mandatory workflow skills remain active, and selection does not approve
-implementation. See [skill selection details](skill-selection.md).
-
-If Terminal prints `A local terminal is required.`, run `/skill-selection` again
-and use the Terminal window it opens. For `authorization_failed`, run
-`/skill-selection` again and confirm replacement of the saved key. For
-`needs_context` or `blocked`, follow the reported diagnostic and next action
-before loading specialist skills. On confirmed Jev MCP outage, report
-`jev_mcp_unavailable` and follow the installed [outage guide](../pack/jev-outage.md)
-for local-agent selection from the verified bundle. This needs no credentials,
-provider call, or shell rerun. Legacy CLI selection still returns
-`sandbox_rerun` in a restricted shell.
+There is no specialist-selection setup step. For each assignment, the running
+agent reads only `skills/catalog.json`, answers every applicability question with
+a Boolean choice, asks you only when the intended deliverable is genuinely
+ambiguous, validates the choices with `select-specialists`, and loads only the
+selected bodies with `load-specialists`. No task text leaves the client for this
+selection, and no personal OpenRouter key, MCP server, or cache is involved. See
+[skill selection details](skill-selection.md).
 
 
 ## Setup checklist
@@ -163,5 +117,5 @@ provider call, or shell rerun. Legacy CLI selection still returns
   have been observed.
 - Hindsight has authenticated native tool discovery, or is explicitly recorded
   as optional and disconnected/pending.
-- The personal OpenRouter key passes offline verification, and the agent uses
-  the select/load flow for new assignments. Live API verification is optional.
+- The agent uses the local Boolean select/load flow for new assignments and
+  loads no unselected specialist bodies.

@@ -192,9 +192,12 @@ hook execution. Hindsight authentication is the native MCP action in `/mcp` or
 the Desktop plugin/MCP row. Record the label that client shows. Do not invent an
 Authenticate button. Installation does not open a login browser.
 
-## Skill selection key
+## Specialist selection
 
-After the plugin is loaded, run `selection-setup` in a local terminal and enter the personal OpenRouter key. The terminal prints `OpenRouter key saved.` It does not print JSON. That key is only for Jev skill selection and stays in `~/.nda-harness/skill-selection/openrouter-key`. Run `selection-migrate` once if an older Keychain item remains. See [skill selection](skill-selection.md).
+Specialist selection is local and needs no setup, credential, MCP server, or
+network request. The running agent evaluates `skills/catalog.json` metadata,
+validates complete Boolean choices with `select-specialists`, and loads only
+selected bodies with `load-specialists`. See [skill selection](skill-selection.md).
 
 ## First trusted session and project setup
 
@@ -459,28 +462,12 @@ context; fingerprints cannot authenticate approvals or detect remote issue edits
 The [old CLI walkthrough](compatibility/cli-installation-historical.md) is
 historical evidence, not a plugin installation or migration path.
 
-## Local Jev MCP operation
+## Local specialist selection operation
 
-The builder registers `nda-harness-jev` with `selection-mcp --client <fixed-client>`
-using the installed package's executable. Codex and Claude declare `type: stdio`;
-Cursor uses native command/args. Existing HTTP entries are preserved. Hosted
-Claude ZIPs relocate `bin/nda-plugin` to `scripts/nda-plugin`, including MCP config.
-The launcher resolves code/catalog/release metadata from its installed location,
-never its working directory. Python 3.9+ and the existing OS-user credential file
-are reused, without an SDK installation or background service.
-
-Enable/trust the server using each client's normal controls and reload when
-needed. Daily agents call the four tools documented in [skill selection](skill-selection.md).
-Credential setup/replacement/removal/migration remains terminal-only. No hook,
-startup check or pre-commit gate makes a paid Jev call. On confirmed MCP outage,
-report `jev_mcp_unavailable` and use the installed [outage guide](../pack/jev-outage.md)
-for local-agent selection from the verified bundle. After an interrupted call
-with unknown delivery, reconnect with the same task/session without refresh.
-
-Rollback disables the new MCP entry or restores the preceding package. Preserve
-credential generation, keys and cache files. Native Codex, Cursor, Claude and
-Claude hosted-archive acceptance must be recorded before release; subprocess
-fixtures alone do not establish client support. See [implementation evidence](compatibility/jev-mcp.md).
+The packaged helper exposes `select-specialists` and `load-specialists`. Both
+validate the unchanged task, every catalog ID, Boolean choices, and safe regular
+entrypoint paths. They make no network request, read no credential, and maintain
+no selector cache. The loader returns only selected bodies.
 
 ## Local MCP error log
 
@@ -490,8 +477,6 @@ client, package version, server, operation, and error code. The log is created o
 the first recorded failure. Remove the file manually when you no longer need
 its history. The next recorded failure recreates it.
 
-- **Jev** records terminal tool failures at its local server boundary. Use the
-  fallback only for failures the server could not observe, such as an unreachable server.
 - **Codex** can supply Hindsight startup notifications and discovery snapshots
   to `memory-status`. A matching startup failure with
   `reauthenticationRequired` is recorded as an authentication failure.
@@ -513,6 +498,6 @@ rtk proxy "${PLUGIN_ROOT}/bin/nda-plugin" mcp-error-record --client codex \
 Allowed codes are `timeout`, `transport_error`, `authentication_required`,
 `invalid_response`, `unknown_error`, `unavailable`, `rate_limited`,
 `invalid_request`, and `local_state_error`. A missing tool alone supports
-`unavailable`. Empty successful results and ordinary Jev classification
+`unavailable`. Empty successful results
 outcomes create no entry. Continue the original recovery if the recorder reports
 `local_write_failed`.

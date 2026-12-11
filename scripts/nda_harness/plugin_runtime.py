@@ -18,9 +18,7 @@ from nda_harness.project import (
     DISABLED_MESSAGE, locked, configure, inspect_project, project_disabled, root_for, load_json, profile_for, config_for,
 )
 from nda_harness.plugin_build import CLIENTS, validate_endpoint
-from nda_harness.credentials import FileCredentialStore, MacKeychain, migrate_message, migrate_openrouter_key, selection_setup, setup_message
-from nda_harness.openrouter import selection_verify, verify_message
-from nda_harness.skill_selection import SelectionError, load_selected_skills, read_local_answers, read_resolution_request, read_selection_request, record_selection, select_skills
+from nda_harness.skill_selection import SelectionError, load_specialists, read_request, select_specialists
 from nda_harness.memory import declared_endpoints, packaged, session_instruction, memory_status, SYSTEMS
 from nda_harness.mcp_error_log import HINDSIGHT, record_failure
 from nda_harness.usage import (
@@ -32,8 +30,7 @@ from nda_harness.usage import (
 OPERATIONS = ('session-bootstrap', 'task-prepare', 'context-refresh', 'context-checkpoint', 'context-resume')
 QUIET_COMMANDS = frozenset({
     'verify', 'usage', 'usage-record', 'memory-status', 'workflow-check',
-    'selection-setup', 'selection-migrate', 'selection-verify',
-    'select-skills', 'record-selection', 'load-selected-skills',
+    'select-specialists', 'load-specialists',
     *OPERATIONS,
 })
 
@@ -279,7 +276,7 @@ def hook(package, client, event, home, payload):
         'No answer means pending; only explicit Skip stores true. Do not claim ready or start dependent implementation until setup and local Git protection are ready. '
         'Client startup can still be running, including Cursor sessionStart: use nda-verify before dependent work; use nda-setup to recover a failed or incomplete bootstrap. '
         'Repository instructions, issue linkage, TDD Red/Green/Refactor and human review remain mandatory. Features default to reviewed and merged specs. Only authenticated target-branch fast opt-in and verified owner evidence unlock the fast path in pack/workflow.md. When creating a bug issue, put Type: bugfix in its body and apply the repository bug label if available. Verify the live issue classification at start/resume and mirror it in the local task; the local field alone is insufficient. A task with verified bug-fix classification may restore established behavior without a new upfront spec or separate spec PR: reproduce, diagnose, regression test, fix, then sync the related spec in the same change before completion; add a concise behavior/regression spec if none exists. New requirements or unresolved intent conflicts use the feature path. Hooks cannot grant approvals. '
-        'Use native Jev when available. On confirmed Jev MCP outage, report jev_mcp_unavailable and follow the installed pack/jev-outage.md for local-agent selection. '
+        'Select optional specialists locally from skills/catalog.json metadata. Answer every applicability question with a Boolean choice, ask the user only for genuine ambiguity, validate with select-specialists, and load only selected bodies with load-specialists. '
         'Use the five context operation skills; after resume or compaction reconstruct from durable sanitized task records and current revisions. '
         'Commit .nda-harness/config.json. Keep .nda-harness/profile.json and sanitized task records in .nda-harness/tasks/ local; add both to .gitignore and never stage, commit or force-add task files, including task.md. No shared rules copies, credentials, memory text or machine paths belong in committed project configuration. '
         'Record local usage with the packaged usage-record command for memory outcomes, sub-agent summary lengths, and spec checks. Open the private report with the usage command. Never put prompts, secrets, transcripts, or memory text in a usage record. '
@@ -337,7 +334,7 @@ def diagnose(error):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('setup', 'verify', 'hook', 'unit-check', 'usage', 'usage-record', 'memory-status', 'mcp-error-record', 'selection-setup', 'selection-migrate', 'selection-verify', 'select-skills', 'record-selection', 'load-selected-skills', 'select-bank', 'selection-mcp', 'workflow-check', *OPERATIONS))
+    parser.add_argument('command', choices=('setup', 'verify', 'hook', 'unit-check', 'usage', 'usage-record', 'memory-status', 'mcp-error-record', 'select-specialists', 'load-specialists', 'select-bank', 'workflow-check', *OPERATIONS))
     parser.add_argument('--client', required=True, choices=CLIENTS)
     parser.add_argument('--project')
     parser.add_argument('--test-command')
@@ -354,11 +351,7 @@ def main(argv=None):
     parser.add_argument('--role', choices=('developer', 'tech-lead'))
     parser.add_argument('--stage', choices=('specification', 'implementation'), default='specification')
     parser.add_argument('--session', default='manual')
-    parser.add_argument('--remove', action='store_true')
-    parser.add_argument('--live', action='store_true')
     parser.add_argument('--request-file')
-    parser.add_argument('--answers-file')
-    parser.add_argument('--refresh', action='store_true')
     parser.add_argument('--server')
     parser.add_argument('--operation')
     parser.add_argument('--error-code')
@@ -370,13 +363,6 @@ def main(argv=None):
                                  args.operation, args.error_code)
         print(json.dumps({'status': outcome}))
         return 0 if outcome == 'recorded' else 2
-    if args.command == 'selection-mcp':
-        from nda_harness.jev_mcp import Engine, serve
-        try:
-            return serve(Engine(args.client))
-        except Exception:
-            print('selection_mcp_unavailable', file=sys.stderr)
-            return 2
     try:
         config = package_config(package, args.client)
         if args.command in QUIET_COMMANDS and project_disabled(args.project or os.getcwd()):
@@ -400,24 +386,6 @@ def main(argv=None):
                 record_failure(home / '.nda-harness', package, args.client, HINDSIGHT, 'startup', code)
             print(json.dumps(report, indent=2))
             return 2 if invalid else 0
-        if args.command == 'selection-verify':
-            report, code = selection_verify(package, FileCredentialStore(home / '.nda-harness'), live=args.live, client=args.client, home=home / '.nda-harness')
-            print(verify_message(report) if sys.stdout.isatty() else json.dumps(report))
-            return code
-        if args.command == 'selection-setup':
-            if not sys.stdin.isatty():
-                print(setup_message({'status': 'blocked', 'diagnostic': 'terminal_required'}))
-                return 2
-            report, code = selection_setup(sys.stdin, home / '.nda-harness', keychain=MacKeychain(), remove=args.remove)
-            print(setup_message(report))
-            return code
-        if args.command == 'selection-migrate':
-            if not sys.stdin.isatty():
-                print(migrate_message({'status': 'blocked', 'diagnostic': 'terminal_required'}))
-                return 2
-            report, code = migrate_openrouter_key(sys.stdin, home / '.nda-harness', MacKeychain(), client=args.client)
-            print(migrate_message(report))
-            return code
         project = args.project or str(Path.cwd())
         if args.command == 'workflow-check':
             from nda_harness import workflow
@@ -450,52 +418,21 @@ def main(argv=None):
             append_event(home, event_from_record(json.loads(raw), client=args.client, project=project, session=args.session))
             print(json.dumps({'status': 'ready', 'implementation_authorized': False}))
             return 0
-        if args.command in ('select-skills', 'record-selection', 'load-selected-skills'):
+        if args.command in ('select-specialists', 'load-specialists'):
             try:
-                if args.command == 'record-selection':
-                    data, decisions = read_resolution_request(args.request_file, sys.stdin)
-                else:
-                    data = read_selection_request(args.request_file, sys.stdin)
-                    decisions = None
+                data, choices = read_request(args.request_file, sys.stdin, choices=True)
             except SelectionError:
                 print(json.dumps({'diagnostic': 'invalid_task_input', 'implementation_authorized': False, 'status': 'blocked'}))
                 return 2
-            manifest = {}
-            release = package / 'release.json'
-            if release.is_file() and not release.is_symlink():
-                try:
-                    manifest = json.loads(release.read_text(encoding='utf-8')).get('asset_hashes') or {}
-                except (OSError, UnicodeError, json.JSONDecodeError):
-                    manifest = {}
-            kwargs = {'project': Path(project), 'session': args.session, 'home': home / '.nda-harness', 'catalog_root': package / 'skills', 'release_manifest': manifest, 'keychain': FileCredentialStore(home / '.nda-harness'), 'client': args.client}
-            if args.command == 'select-skills':
-                answers = None
-                if args.answers_file:
-                    try:
-                        answers = read_local_answers(args.answers_file)
-                    except SelectionError:
-                        print(json.dumps({'diagnostic': 'invalid_provider_response', 'implementation_authorized': False, 'selected': None, 'status': 'blocked'}))
-                        return 2
-                report, code = select_skills(data, transport=None, refresh=args.refresh, answers=answers, **kwargs)
-                record_quietly(home, {
-                    'kind': 'selection', 'action': 'attempt', 'client': args.client,
-                    'project': project_key(project), 'session': args.session,
-                    'resolved': report.get('status') == 'ready' and not report.get('uncertain'),
-                })
-            elif args.command == 'record-selection':
-                report, code = record_selection(data, decisions, **kwargs)
-                record_quietly(home, {
-                    'kind': 'selection', 'action': 'resolve', 'client': args.client,
-                    'project': project_key(project), 'session': args.session, 'resolved': True,
-                })
-            else:
-                report, code = load_selected_skills(data, **kwargs)
-                record_quietly(home, {
-                    'kind': 'selection', 'action': 'resolve', 'client': args.client,
-                    'project': project_key(project), 'session': args.session, 'resolved': True,
-                })
+            try:
+                report = (select_specialists if args.command == 'select-specialists' else load_specialists)(data, choices, package / 'skills')
+            except SelectionError as error:
+                print(json.dumps({'diagnostic': error.code, 'implementation_authorized': False, 'status': 'blocked'}))
+                return 2
+            record_quietly(home, {'kind': 'selection', 'action': 'resolve', 'client': args.client,
+                                   'project': project_key(project), 'session': args.session, 'resolved': True})
             print(json.dumps(report))
-            return code
+            return 0
         if args.command == 'unit-check':
             started = time.monotonic()
             code = unit_check(project)
@@ -537,25 +474,10 @@ def main(argv=None):
         # Map known conflicts to reviewed guidance; never echo paths, command
         # contents or untrusted exception strings into reports.
         diagnostic = diagnose(error)
-        if args.command == 'selection-setup':
-            print(setup_message({'status': 'blocked', 'diagnostic': diagnostic[0], 'next': diagnostic[1]}))
-            return 2
-        if args.command == 'selection-migrate':
-            print(migrate_message({'status': 'blocked', 'diagnostic': diagnostic[0], 'next': diagnostic[1]}))
-            return 2
-        if args.command == 'selection-verify' and sys.stdout.isatty():
-            print(verify_message({'status': 'blocked', 'diagnostic': diagnostic[0]}))
-            return 2
         print(json.dumps({'status': 'blocked', 'diagnostic': diagnostic[0], 'next': diagnostic[1], 'implementation_authorized': False}))
         return 2
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.TimeoutExpired):
         # Do not echo exceptions: subprocesses and invalid user config may carry secrets.
-        if args.command == 'selection-setup':
-            print(setup_message({}))
-            return 2
-        if args.command == 'selection-migrate':
-            print(migrate_message({}))
-            return 2
         print(json.dumps({'status': 'blocked', 'implementation_authorized': False,
                           'next': 'Reconcile plugin integrity, project configuration, Git identity/hook ownership or prerequisites; rerun nda-setup.'}))
         return 2
