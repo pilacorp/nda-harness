@@ -5,6 +5,12 @@ Branch: `feat/mcp-rag`
 Issue updated at: 2026-10-27T10:43:56Z  
 Issue body SHA-256: `2e47b2e205502a889faa8a8b69a43e74ccc54c55961933bb65227b588f05dfcc`
 
+**Status: removed.** The Chainhub Docs RAG did not justify its maintenance cost in
+practice, so the `nda-harness-nda-rag` MCP row, its instruction surfaces, and its
+error-log classification were removed from the engine and all three client
+packages. This file is kept as historical record of what was built and rolled
+back, per the rollback steps below; it is no longer the current specification.
+
 This file is the only specification for the change. It covers intent, as-built
 implementation, tests, and remaining live work.
 
@@ -196,6 +202,20 @@ PYTHONPATH=scripts python3 -m nda_harness.plugin_build --publish-committed
 
 Revert the package-build and instruction files, then `--publish-committed`.
 Users can disable the MCP row in the client. Do not delete credential files.
+
+Executed: `NDA_RAG_SERVER`, `NDA_RAG_MCP`, `validate_rag_endpoint()`, the
+`--nda-rag-mcp-url`/`NDA_RAG_MCP_URL` flag, and the `nda-harness-nda-rag` MCP
+row were removed from `plugin_build.py`. The matching instruction text was
+removed from `pack/policy.md`, `pack/workflow.md`,
+`plugin/skills/session-bootstrap/SKILL.md`, `plugin/rules/nda-harness.mdc`,
+`plugin/skills/sub-agent-graph/SKILL.md`, `plugin/skills/sub-agent-loop/SKILL.md`,
+and the hook-injected instruction in `plugin_runtime.py`. `RAG` and its entry in
+`OPERATIONS` were removed from `mcp_error_log.py`. The three
+`packages/nda-harness-<client>` directories were regenerated with
+`--publish-committed`. Existing installs keep a stale `nda-harness-nda-rag` MCP
+row until they update the plugin; any stored OAuth credential for that server
+is unaffected and can be removed through the client's own MCP disconnect
+control.
 
 ## Remaining
 

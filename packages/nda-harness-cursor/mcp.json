@@ -8,9 +8,6 @@
         "X-Hindsight-Coding-Agent": "cursor"
       },
       "url": "https://hindsight-api.pila.vn/mcp/"
-    },
-    "nda-harness-nda-rag": {
-      "url": "https://docs-dev.chainhub.vn/api/mcp"
     }
   }
 }

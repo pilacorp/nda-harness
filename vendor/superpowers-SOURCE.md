@@ -8,11 +8,16 @@
 - License: MIT, complete LICENSE inside the source archive and generated package.
 
 The builder checks this archive before reading it and preserves the original
-source under `vendor/superpowers/` in each package. Active skills and agent assets
-are generated from that same source. Only Markdown namespace references change
+source under `vendor/superpowers/` in each package, except that it omits
+Superpowers' vendored OpenCode plugin (`.opencode/`, the `index.js`
+directory-form entrypoint, `docs/README.opencode.md`, the two
+`docs/plans/2025-11-22-opencode-support-*.md` files, and `tests/opencode/`):
+NDA Harness does not ship an OpenCode plugin, and the Codex, Cursor, and Claude
+packages have no use for one. Active skills and agent assets are generated from
+that same source. Only Markdown namespace references change
 from `superpowers:` to `nda-harness:` so native skill
 discovery resolves them in the containing plugin. There are no independently
-maintained client copies. The generated SOURCE.json records this adaptation.
+maintained client copies. The generated SOURCE.json records both adaptations.
 
 NDA's trusted bootstrap instructs the agent to load using-superpowers. It does not
 register a duplicate upstream startup handler or modify existing Superpowers

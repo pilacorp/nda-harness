@@ -6,6 +6,10 @@ Issue body SHA-256: <fingerprint>
 Consulted source revisions: <references>
 Spec branch: <branch>
 
+<!-- The first line above is the mapping key: tooling finds this spec from its
+issue through it, and reads nothing else to pair the two. Keep it, and keep the
+timestamp and fingerprint current, or the spec reads as an unpublished draft. -->
+
 ## Summary
 
 <Explain the problem, proposed behavior, key decisions, and important limits in

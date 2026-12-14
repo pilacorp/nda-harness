@@ -9,10 +9,8 @@ import stat
 from nda_harness.files import Conflict, guard_path
 
 HINDSIGHT = 'nda-harness-hindsight'
-RAG = 'nda-harness-nda-rag'
 OPERATIONS = {
     HINDSIGHT: ('startup', 'list_banks', 'create_bank', 'recall', 'retain', 'reflect'),
-    RAG: ('startup', 'search_docs', 'get_page', 'list_pages'),
 }
 ERROR_CODES = ('timeout', 'transport_error', 'authentication_required', 'invalid_response',
                'unknown_error', 'unavailable', 'rate_limited', 'invalid_request', 'local_state_error')

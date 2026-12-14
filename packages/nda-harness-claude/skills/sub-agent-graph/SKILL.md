@@ -21,7 +21,7 @@ Write one summary for the node and pass that summary to the child. Include:
 
 - the issue or task reference and repository revision
 - the goal
-- the relevant files and any cited internal RAG passage with its revision
+- the relevant files and their revision
 - the constraints that apply, including allowed file scope and side effects
 - the expected output
 - the stop condition
@@ -31,7 +31,7 @@ Leave out the parent transcript, earlier unrelated attempts, files the child wil
 
 ## Queries and skills
 
-Call Hindsight `recall` and `retain` for the project bank in `.nda-harness/profile.json`. Search and fetch internal RAG before writing the summary. Do not put Hindsight credentials or a memory dump into the summary.
+Call Hindsight `recall` and `retain` for the project bank in `.nda-harness/profile.json` before writing the summary. Do not put Hindsight credentials or a memory dump into the summary.
 
 Read only specialist catalog metadata for the node before spawning. Answer each
 catalog question from the agreed assignment with a Boolean choice, asking the

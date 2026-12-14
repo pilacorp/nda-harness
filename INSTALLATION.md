@@ -88,7 +88,6 @@ install. From the terminal, no session needed:
 
 ```sh
 claude mcp login nda-harness-hindsight
-claude mcp login nda-harness-nda-rag
 ```
 
 Credentials are stored once and reused by later sessions. `nda-harness-context7`
@@ -134,9 +133,8 @@ sign in from the UI:
 
 1. In a Code session, type `/mcp` in the prompt box and press Enter. The MCP
    panel lists the plugin's servers.
-2. Select **nda-harness-hindsight** (and **nda-harness-nda-rag** if it needs
-   auth), choose **Authenticate**, and complete sign-in in the browser window
-   that opens.
+2. Select **nda-harness-hindsight**, choose **Authenticate**, and complete
+   sign-in in the browser window that opens.
 3. Return to Desktop; the server status flips to connected. The credential is
    stored and reused by later sessions. `nda-harness-context7` is open and needs
    no login.

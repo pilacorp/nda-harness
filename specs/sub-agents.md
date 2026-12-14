@@ -10,9 +10,15 @@ Spec branch: `specs/sub-agents`
 
 The coordinating agent keeps a small assignment graph and writes one context
 summary per node. Each sub-agent runs one node from that summary and returns a
-short result. The parent calls Hindsight and internal RAG. The child reads the
+short result. The parent calls Hindsight. The child reads the
 local files named in the assignment and queries Context7 when the assignment
 needs public library documentation.
+
+**Status: internal RAG removed.** This spec originally described the parent
+also calling an internal-RAG MCP server (`nda-harness-nda-rag`). That server
+was removed per [the RAG rollback](mcp-rag.md); the sections below keep their
+original "internal RAG" wording as historical record of what was built, but the
+skill files now say only "Hindsight".
 
 The graph is a checklist in the existing task record. This change adds two
 workflow skills. It does not add an orchestrator, a queue, or a new memory bank.

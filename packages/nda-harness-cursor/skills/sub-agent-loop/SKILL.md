@@ -11,7 +11,7 @@ You are the loop engineer for one node. Work from the parent summary. Do not cre
 
 Use the goal, relevant files, constraints, expected output, and stop condition in the summary. Read the local files the summary names. Leave files outside the allowed scope untouched.
 
-The child does not call `recall`, `retain`, or internal RAG search or fetch. When the assignment needs public library or framework documentation, query Context7.
+The child does not call `recall` or `retain`. When the assignment needs public library or framework documentation, query Context7.
 
 Load this skill and the one specialist skill named in the summary. Ordinary backend or test work names no specialist. Do not load the rest of the parent's skills and do not repeat specialist selection.
 

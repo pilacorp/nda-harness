@@ -1,4 +1,4 @@
-# Add a private local error log for Jev, Hindsight, and RAG MCP
+# Add a private local error log for Jev and Hindsight MCP
 
 Type: feature
 
@@ -8,9 +8,15 @@ Issue body SHA-256: `35c5eaa7bd0ece734bc51ed7a19e994ecf9405c5e9337fce3ceb2b42ff1
 Consulted source revision: `ab989440955f0bd4341d680ef7c1e1c8cc7f692c` (`dev`)
 Spec branch: `spec/local-mcp-error-log`
 
+**Status: NDA RAG MCP removed.** This spec originally covered a third server,
+NDA RAG MCP (`nda-harness-nda-rag`). That server was removed per
+[the RAG rollback](../../../specs/mcp-rag.md#rollback); `RAG` and its
+`OPERATIONS` entry were removed from `mcp_error_log.py`. The sections below
+keep their original wording as historical record.
+
 ## Problem
 
-NDA Harness needs one private local file for debugging errors from Jev MCP, Hindsight MCP, and NDA RAG MCP. An error must identify the NDA Harness plugin version that observed it so reports remain useful after upgrades. The existing usage journal serves usage reporting and can record memory outcomes, but it does not provide a common diagnostic history for all three services.
+NDA Harness needs one private local file for debugging errors from Jev MCP and Hindsight MCP. An error must identify the NDA Harness plugin version that observed it so reports remain useful after upgrades. The existing usage journal serves usage reporting and can record memory outcomes, but it does not provide a common diagnostic history for these services.
 
 ## Detailed spec
 

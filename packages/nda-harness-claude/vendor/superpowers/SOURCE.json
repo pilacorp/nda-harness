@@ -1,6 +1,7 @@
 {
   "active_skill_adaptation": "Generated Markdown namespace references use nda-harness:; original source and handlers preserved here.",
   "archive_sha256": "496b576d4a4a62c0d72cce4a9e99ff46c57026c07fe503931cbb8afd33006cf2",
+  "excluded_paths": "NDA Harness ships no OpenCode plugin; the vendored copy omits Superpowers' .opencode/ plugin, its index.js directory-form entrypoint, its OpenCode docs and plans, and tests/opencode/. No other upstream file content is changed by this exclusion.",
   "license": "MIT",
   "modified": false,
   "revision": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
