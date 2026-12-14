@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "NDA Harness",
+    "description": "Spec-driven development for GitHub-based work: lists the issues assigned to you in this workspace and opens each one's developer spec, spec pull request, reviewers and stage in the right sidebar. Needs the GitHub CLI signed in.",
+    "detail": "docs/DETAIL.md"
+  }
+}

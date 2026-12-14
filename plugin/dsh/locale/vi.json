@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "NDA Harness",
+    "description": "Phát triển theo đặc tả cho công việc dựa trên GitHub: liệt kê các issue được giao cho bạn trong workspace này và mở đặc tả, pull request đặc tả, người review và giai đoạn của từng issue ở thanh bên phải. Cần đăng nhập GitHub CLI.",
+    "detail": "docs/DETAIL.md"
+  }
+}

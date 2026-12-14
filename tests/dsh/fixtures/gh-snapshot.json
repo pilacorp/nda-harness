@@ -1,0 +1,4371 @@
+{
+ "data": {
+  "repository": {
+   "nameWithOwner": "pilacorp/nda-harness",
+   "issues": {
+    "nodes": [
+     {
+      "number": 55,
+      "title": "Fix Jev MCP startup in Codex Desktop on macOS",
+      "url": "https://github.com/pilacorp/nda-harness/issues/55",
+      "state": "OPEN",
+      "updatedAt": "2026-11-09T08:18:19Z",
+      "closedAt": null,
+      "labels": {
+       "nodes": [
+        {
+         "name": "bug"
+        }
+       ]
+      },
+      "assignees": {
+       "nodes": [
+        {
+         "login": "phongnhat19"
+        }
+       ]
+      }
+     },
+     {
+      "number": 3,
+      "title": "Deploy multi-user Hindsight with per-user keys, schema isolation, and admin management",
+      "url": "https://github.com/pilacorp/nda-harness/issues/3",
+      "state": "CLOSED",
+      "updatedAt": "2026-10-15T10:52:37Z",
+      "closedAt": "2026-10-15T10:52:37Z",
+      "labels": {
+       "nodes": []
+      },
+      "assignees": {
+       "nodes": [
+        {
+         "login": "phongnhat19"
+        },
+        {
+         "login": "thainhat04"
+        }
+       ]
+      }
+     },
+     {
+      "number": 4,
+      "title": "Build minimal NDA Harness setup CLI for Cursor, Codex, and Claude",
+      "url": "https://github.com/pilacorp/nda-harness/issues/4",
+      "state": "CLOSED",
+      "updatedAt": "2026-10-15T10:49:13Z",
+      "closedAt": "2026-10-15T10:49:13Z",
+      "labels": {
+       "nodes": []
+      },
+      "assignees": {
+       "nodes": [
+        {
+         "login": "phongnhat19"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "pullRequests": {
+    "nodes": [
+     {
+      "number": 58,
+      "title": "docs: specify Hindsight MCP coding-agent header",
+      "url": "https://github.com/pilacorp/nda-harness/pull/58",
+      "body": "Refs #57",
+      "headRefName": "codex/spec-57-hindsight-coding-agent-header",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-11-13T05:47:17Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "docs/superpowers/specs/2026-11-09-hindsight-coding-agent-header.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "thainhat04"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 61,
+      "title": "docs: specify Jev outage fallback and fast SDD",
+      "url": "https://github.com/pilacorp/nda-harness/pull/61",
+      "body": "Refs #60",
+      "headRefName": "codex/60-jev-fast-workflow",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": null,
+      "updatedAt": "2026-11-13T05:47:15Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "specs/jev-outage-and-fast-workflow.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 62,
+      "title": "v0.0.16 release: NDA Harness",
+      "url": "https://github.com/pilacorp/nda-harness/pull/62",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-11-10T07:55:00Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/architecture.md"
+        },
+        {
+         "path": "docs/compatibility/jev-mcp.md"
+        },
+        {
+         "path": "docs/context-preparation-hooks.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "docs/superpowers/specs/2026-11-09-hindsight-coding-agent-header.md"
+        },
+        {
+         "path": "pack/context-preparation.md"
+        },
+        {
+         "path": "pack/hooks/context-resume.md"
+        },
+        {
+         "path": "pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "pack/jev-outage.md"
+        },
+        {
+         "path": "pack/policy.md"
+        },
+        {
+         "path": "pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "pack/templates/context-brief.md"
+        },
+        {
+         "path": "pack/templates/developer-spec.md"
+        },
+        {
+         "path": "pack/templates/task-record.md"
+        },
+        {
+         "path": "pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/context-resume.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/jev-outage.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/context-brief.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/developer-spec.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/task-record.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/workflow.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/task-prepare/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/hooks/context-resume.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/jev-outage.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/templates/context-brief.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/templates/developer-spec.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/templates/task-record.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/workflow.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/task-prepare/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/hooks/context-resume.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/jev-outage.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/templates/context-brief.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/templates/developer-spec.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/templates/task-record.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/workflow.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/sub-agent-graph/SKILL.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "thainhat04"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 59,
+      "title": "feat: identify coding agents on Hindsight MCP requests",
+      "url": "https://github.com/pilacorp/nda-harness/pull/59",
+      "body": "Refs #57",
+      "headRefName": "codex/57-hindsight-coding-agent-header",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-11-10T04:37:15Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "tests/test_plugins.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "thainhat04"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 50,
+      "title": "fix(hindsight): load deferred MCP tools before use instead of skipping them",
+      "url": "https://github.com/pilacorp/nda-harness/pull/50",
+      "body": "",
+      "headRefName": "fix/hindsight-deferred-tools",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-11-09T09:30:06Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "plugin/rules/nda-harness.mdc"
+        },
+        {
+         "path": "plugin/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "specs/hindsight-auth-recovery.md"
+        },
+        {
+         "path": "tests/test_hindsight_deferred_tools.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "COMMENTED",
+         "author": {
+          "login": "copilot-pull-request-reviewer"
+         }
+        },
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "phongnhat19"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 45,
+      "title": "fix: installation for claude",
+      "url": "https://github.com/pilacorp/nda-harness/pull/45",
+      "body": "",
+      "headRefName": "fix/claude-setup-marketplace",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-11-09T09:30:05Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "INSTALLATION.md"
+        },
+        {
+         "path": "specs/desktop-git-marketplace.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "COMMENTED",
+         "author": {
+          "login": "copilot-pull-request-reviewer"
+         }
+        },
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "phongnhat19"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 51,
+      "title": "Add sanitized MCP failure logging",
+      "url": "https://github.com/pilacorp/nda-harness/pull/51",
+      "body": "",
+      "headRefName": "codex/local-mcp-error-log",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-11-09T09:30:00Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/mcp_error_log.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/mcp_error_log.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/mcp_error_log.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "scripts/nda_harness/mcp_error_log.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "tests/test_mcp_error_log.py"
+        },
+        {
+         "path": "tests/test_memory_status.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "thainhat04"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 56,
+      "title": "Fix Jev MCP startup in Codex Desktop on macOS",
+      "url": "https://github.com/pilacorp/nda-harness/pull/56",
+      "body": "Refs #55",
+      "headRefName": "codex/fix-jev-mcp-startup",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": null,
+      "updatedAt": "2026-11-09T08:43:16Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "docs/compatibility/jev-mcp.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "specs/jev-mcp.md"
+        },
+        {
+         "path": "tests/test_jev_mcp.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 53,
+      "title": "Release NDA Harness 0.0.15",
+      "url": "https://github.com/pilacorp/nda-harness/pull/53",
+      "body": "",
+      "headRefName": "codex/release-0.0.15",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-11-09T03:17:52Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "thainhat04"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 52,
+      "title": "v0.0.15",
+      "url": "https://github.com/pilacorp/nda-harness/pull/52",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-11-07T17:18:59Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/superpowers/specs/2026-11-06-local-mcp-error-log.md"
+        },
+        {
+         "path": "pack/policy.md"
+        },
+        {
+         "path": "pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/mcp_error_log.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/mcp_error_log.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/mcp_error_log.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "plugin/rules/nda-harness.mdc"
+        },
+        {
+         "path": "plugin/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "scripts/nda_harness/mcp_error_log.py"
+        },
+        {
+         "path": "scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "specs/graphify-integration.md"
+        },
+        {
+         "path": "specs/hindsight-auth-recovery.md"
+        },
+        {
+         "path": "tests/test_hindsight_deferred_tools.py"
+        },
+        {
+         "path": "tests/test_mcp_error_log.py"
+        },
+        {
+         "path": "tests/test_memory_status.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "thainhat04"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 49,
+      "title": "Spec: Local MCP error logging",
+      "url": "https://github.com/pilacorp/nda-harness/pull/49",
+      "body": "Refs #48",
+      "headRefName": "spec/local-mcp-error-log",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-11-06T10:30:58Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "docs/superpowers/specs/2026-11-06-local-mcp-error-log.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "thainhat04"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 47,
+      "title": "Release NDA Harness 0.0.14",
+      "url": "https://github.com/pilacorp/nda-harness/pull/47",
+      "body": "",
+      "headRefName": "codex/release-0.0.14",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "updatedAt": "2026-11-06T03:11:09Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 46,
+      "title": "Merge back from main",
+      "url": "https://github.com/pilacorp/nda-harness/pull/46",
+      "body": "",
+      "headRefName": "main",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": null,
+      "updatedAt": "2026-11-05T08:49:12Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "INSTALLATION.md"
+        },
+        {
+         "path": "specs/desktop-git-marketplace.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "COMMENTED",
+         "author": {
+          "login": "copilot-pull-request-reviewer"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 43,
+      "title": "0.0.14",
+      "url": "https://github.com/pilacorp/nda-harness/pull/43",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "updatedAt": "2026-11-05T03:22:25Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/architecture.md"
+        },
+        {
+         "path": "docs/compatibility/jev-mcp.md"
+        },
+        {
+         "path": "docs/context-preparation-hooks.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "pack/context-preparation.md"
+        },
+        {
+         "path": "pack/hooks/context-resume.md"
+        },
+        {
+         "path": "pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "pack/policy.md"
+        },
+        {
+         "path": "pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "pack/templates/bug-issue.md"
+        },
+        {
+         "path": "pack/templates/developer-spec.md"
+        },
+        {
+         "path": "pack/templates/task-record.md"
+        },
+        {
+         "path": "pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/context-resume.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/bug-issue.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/developer-spec.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/task-record.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/usage.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/catalog.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/task-prepare/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/hooks/context-resume.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/templates/bug-issue.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/templates/developer-spec.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/templates/task-record.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/usage.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/catalog.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/task-prepare/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/hooks/context-resume.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/templates/bug-issue.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/templates/developer-spec.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/templates/task-record.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/jev_mcp.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/usage.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/catalog.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/sub-agent-graph/SKILL.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 42,
+      "title": "Release 0.0.13 \u2014 project-enabled flag",
+      "url": "https://github.com/pilacorp/nda-harness/pull/42",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "updatedAt": "2026-11-02T11:12:48Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "docs/superpowers/specs/2026-11-02-project-enabled-design.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/nda-setup/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/task-prepare/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/nda-setup/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/task-prepare/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/nda-setup/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/task-prepare/SKILL.md"
+        },
+        {
+         "path": "plugin/rules/nda-harness.mdc"
+        },
+        {
+         "path": "plugin/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/nda-setup/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/nda-verify/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/task-prepare/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "scripts/nda_harness/project.py"
+        },
+        {
+         "path": "tests/test_project_enabled.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 41,
+      "title": "feat: release NDA Harness 0.0.12",
+      "url": "https://github.com/pilacorp/nda-harness/pull/41",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "updatedAt": "2026-11-02T08:30:02Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/architecture.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "docs/superpowers/specs/2026-10-26-profile-config-split-design.md"
+        },
+        {
+         "path": "pack/context-preparation.md"
+        },
+        {
+         "path": "pack/hindsight/README.md"
+        },
+        {
+         "path": "pack/policy.md"
+        },
+        {
+         "path": "pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hindsight/README.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/bank_select.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/catalog.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/nda-setup/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/requesting-code-review/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/requesting-code-review/standards-reviewer.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-official-wording/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/LICENSE"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/SOURCE.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/assets/messages.vi.json.template"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/banned-phrases.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/code-switching.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/compliance.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/doc-registers.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/examples.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/glossary.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/i18n-hazards.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/locale-formatting.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/qa-checklist.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/register-matrix.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/survey-design.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/references/unicode-and-tone.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/scripts/check_font_coverage.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/scripts/rules_tech.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/vietnamese-tech-writing/scripts/validate_copy.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/hindsight/README.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/bank_select.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/catalog.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/hindsight-memory/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/nda-setup/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/requesting-code-review/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/requesting-code-review/standards-reviewer.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-official-wording/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/LICENSE"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/SOURCE.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/assets/messages.vi.json.template"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/banned-phrases.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/code-switching.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/compliance.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/doc-registers.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/examples.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/glossary.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/i18n-hazards.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/locale-formatting.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/qa-checklist.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/register-matrix.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/survey-design.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/references/unicode-and-tone.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/scripts/check_font_coverage.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/scripts/rules_tech.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/vietnamese-tech-writing/scripts/validate_copy.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/hindsight/README.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/bank_select.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/memory.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 40,
+      "title": "feat: release NDA Harness 0.0.11",
+      "url": "https://github.com/pilacorp/nda-harness/pull/40",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "updatedAt": "2026-10-30T07:58:48Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/architecture.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "docs/usage-report.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/usage.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/usage.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/usage.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "plugin/rules/nda-harness.mdc"
+        },
+        {
+         "path": "plugin/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "scripts/nda_harness/usage.py"
+        },
+        {
+         "path": "skills/catalog.md"
+        },
+        {
+         "path": "tests/test_memory_status.py"
+        },
+        {
+         "path": "tests/test_plugins.py"
+        },
+        {
+         "path": "tests/test_skill_selection.py"
+        },
+        {
+         "path": "tests/test_usage.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 39,
+      "title": "feat: release NDA Harness 0.0.10",
+      "url": "https://github.com/pilacorp/nda-harness/pull/39",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "updatedAt": "2026-10-29T11:10:12Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": ".gitignore"
+        },
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/architecture.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "scripts/nda_harness/project.py"
+        },
+        {
+         "path": "scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "specs/jev-skill-selection.md"
+        },
+        {
+         "path": "specs/openrouter-credential.md"
+        },
+        {
+         "path": "tests/test_plugins.py"
+        },
+        {
+         "path": "tests/test_selection_credentials.py"
+        },
+        {
+         "path": "tests/test_skill_selection.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 38,
+      "title": "feat: store the OpenRouter key in a user-only file (refs #36)",
+      "url": "https://github.com/pilacorp/nda-harness/pull/38",
+      "body": "Refs #36",
+      "headRefName": "implementation/openrouter-credential",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": null,
+      "updatedAt": "2026-10-29T11:04:33Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/architecture.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "scripts/nda_harness/project.py"
+        },
+        {
+         "path": "scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "specs/jev-skill-selection.md"
+        },
+        {
+         "path": "tests/test_plugins.py"
+        },
+        {
+         "path": "tests/test_selection_credentials.py"
+        },
+        {
+         "path": "tests/test_skill_selection.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 37,
+      "title": "docs: specify a user-only file for the OpenRouter key (refs #36)",
+      "url": "https://github.com/pilacorp/nda-harness/pull/37",
+      "body": "",
+      "headRefName": "spec/openrouter-credential",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": null,
+      "updatedAt": "2026-10-29T09:04:40Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": ".gitignore"
+        },
+        {
+         "path": "specs/openrouter-credential.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 35,
+      "title": "feat: release NDA Harness 0.0.9",
+      "url": "https://github.com/pilacorp/nda-harness/pull/35",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "updatedAt": "2026-10-29T03:30:32Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "specs/jev-skill-selection.md"
+        },
+        {
+         "path": "tests/test_skill_selection.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 34,
+      "title": "feat: release NDA Harness 0.0.8",
+      "url": "https://github.com/pilacorp/nda-harness/pull/34",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "updatedAt": "2026-10-28T10:51:53Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/architecture.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "specs/jev-skill-selection.md"
+        },
+        {
+         "path": "specs/sub-agents.md"
+        },
+        {
+         "path": "tests/test_plugins.py"
+        },
+        {
+         "path": "tests/test_selection_credentials.py"
+        },
+        {
+         "path": "tests/test_skill_selection.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 33,
+      "title": "Feat/mcp rag",
+      "url": "https://github.com/pilacorp/nda-harness/pull/33",
+      "body": "",
+      "headRefName": "feat/mcp-rag",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": null,
+      "updatedAt": "2026-10-28T10:42:54Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": ".gitignore"
+        },
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "pack/policy.md"
+        },
+        {
+         "path": "pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "plugin/rules/nda-harness.mdc"
+        },
+        {
+         "path": "plugin/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "specs/mcp-rag.md"
+        },
+        {
+         "path": "tests/test_plugins.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "COMMENTED",
+         "author": {
+          "login": "copilot-pull-request-reviewer"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 30,
+      "title": "feat: register NDA RAG MCP beside Context7 and Hindsight",
+      "url": "https://github.com/pilacorp/nda-harness/pull/30",
+      "body": "Closes #27",
+      "headRefName": "feat/mcp-rag",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-10-28T10:42:53Z",
+      "closingIssuesReferences": {
+       "nodes": [
+        {
+         "number": 27
+        }
+       ]
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": ".gitignore"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "pack/policy.md"
+        },
+        {
+         "path": "pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "plugin/rules/nda-harness.mdc"
+        },
+        {
+         "path": "plugin/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "specs/mcp-rag.md"
+        },
+        {
+         "path": "tests/test_plugins.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "COMMENTED",
+         "author": {
+          "login": "copilot-pull-request-reviewer"
+         }
+        },
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "phongnhat19"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 32,
+      "title": "feat: give sub-agents a bounded summary and cache uncertain Jev choices",
+      "url": "https://github.com/pilacorp/nda-harness/pull/32",
+      "body": "",
+      "headRefName": "implementation/sub-agents",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": null,
+      "updatedAt": "2026-10-28T10:26:50Z",
+      "closingIssuesReferences": {
+       "nodes": [
+        {
+         "number": 28
+        }
+       ]
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "docs/architecture.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/skill-selection/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/sub-agent-graph/SKILL.md"
+        },
+        {
+         "path": "plugin/skills/sub-agent-loop/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "specs/jev-skill-selection.md"
+        },
+        {
+         "path": "tests/test_plugins.py"
+        },
+        {
+         "path": "tests/test_selection_credentials.py"
+        },
+        {
+         "path": "tests/test_skill_selection.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 31,
+      "title": "docs: specify how parents delegate to sub-agents",
+      "url": "https://github.com/pilacorp/nda-harness/pull/31",
+      "body": "",
+      "headRefName": "specs/sub-agents",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": null,
+      "updatedAt": "2026-10-28T09:27:06Z",
+      "closingIssuesReferences": {
+       "nodes": [
+        {
+         "number": 28
+        }
+       ]
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "specs/sub-agents.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 29,
+      "title": "Dev",
+      "url": "https://github.com/pilacorp/nda-harness/pull/29",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "CLOSED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "updatedAt": "2026-10-28T08:28:17Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": []
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "COMMENTED",
+         "author": {
+          "login": "copilot-pull-request-reviewer"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": []
+      }
+     },
+     {
+      "number": 26,
+      "title": "Accept RTK 0.40.0 and newer during setup",
+      "url": "https://github.com/pilacorp/nda-harness/pull/26",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-10-27T06:40:06Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": "INSTALLATION.md"
+        },
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "pack/dependencies.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/dependencies.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/dependencies.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-codex/pack/dependencies.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/release.json"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/dependencies.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-codex/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-cursor/pack/dependencies.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/release.json"
+        },
+        {
+         "path": "packages/nda-harness-cursor/rules/nda-harness.mdc"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/dependencies.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-cursor/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "plugin/rules/nda-harness.mdc"
+        },
+        {
+         "path": "plugin/skills/session-bootstrap/SKILL.md"
+        },
+        {
+         "path": "scripts/nda_harness/dependencies.py"
+        },
+        {
+         "path": "scripts/nda_harness/engine.py"
+        },
+        {
+         "path": "scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "tests/test_safety_and_mcp.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "thainhat04"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 25,
+      "title": "Dev",
+      "url": "https://github.com/pilacorp/nda-harness/pull/25",
+      "body": "",
+      "headRefName": "dev",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": "APPROVED",
+      "updatedAt": "2026-10-26T08:30:44Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": ".agents/plugins/marketplace.json"
+        },
+        {
+         "path": ".claude-plugin/marketplace.json"
+        },
+        {
+         "path": ".cursor-plugin/marketplace.json"
+        },
+        {
+         "path": ".gitignore"
+        },
+        {
+         "path": ".nda-harness/config.json"
+        },
+        {
+         "path": "INSTALLATION.md"
+        },
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "bin/nda-harness"
+        },
+        {
+         "path": "bin/nda-plugin"
+        },
+        {
+         "path": "docs/architecture.md"
+        },
+        {
+         "path": "docs/compatibility/cli-developer-integration-historical.md"
+        },
+        {
+         "path": "docs/compatibility/cli-installation-historical.md"
+        },
+        {
+         "path": "docs/compatibility/evidence/harness-plugin-implementation-2026-10-18/codex-native-discovery.json"
+        },
+        {
+         "path": "docs/compatibility/evidence/harness-plugin-implementation-2026-10-18/package-contract.json"
+        },
+        {
+         "path": "docs/compatibility/evidence/hindsight-oauth-2026-10-18/codex-discovery.json"
+        },
+        {
+         "path": "docs/compatibility/evidence/hindsight-oauth-2026-10-18/codex-oauth-complete.png"
+        },
+        {
+         "path": "docs/compatibility/evidence/hindsight-oauth-2026-10-18/cursor-discovery.txt"
+        },
+        {
+         "path": "docs/compatibility/harness-plugin-implementation.md"
+        },
+        {
+         "path": "docs/compatibility/harness-plugin-investigation.md"
+        },
+        {
+         "path": "docs/compatibility/hindsight-auth-recovery.md"
+        },
+        {
+         "path": "docs/compatibility/hindsight-oauth-plugin-test.md"
+        },
+        {
+         "path": "docs/compatibility/internal-client-marketplaces.md"
+        },
+        {
+         "path": "docs/compatibility/minimal-cli-phase.md"
+        },
+        {
+         "path": "docs/compatibility/minimal-cli.local-evidence.json"
+        },
+        {
+         "path": "docs/compatibility/minimal-cli.md"
+        },
+        {
+         "path": "docs/context-preparation-hooks.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/diagrams/system-overview.html"
+        },
+        {
+         "path": "docs/diagrams/system-overview.png"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/setup-guide.md"
+        },
+        {
+         "path": "docs/skill-selection.md"
+        },
+        {
+         "path": "docs/superpowers/plans/2026-10-21-client-marketplace.md"
+        },
+        {
+         "path": "docs/superpowers/plans/2026-10-26-profile-config-split.md"
+        },
+        {
+         "path": "docs/superpowers/specs/2026-10-26-profile-config-split-design.md"
+        },
+        {
+         "path": "experiments/hindsight-oauth/.agents/plugins/marketplace.json"
+        },
+        {
+         "path": "experiments/hindsight-oauth/README.md"
+        },
+        {
+         "path": "experiments/hindsight-oauth/codex/.codex-plugin/plugin.json"
+        },
+        {
+         "path": "experiments/hindsight-oauth/codex/.mcp.json"
+        },
+        {
+         "path": "experiments/hindsight-oauth/cursor/.cursor-plugin/plugin.json"
+        },
+        {
+         "path": "experiments/hindsight-oauth/cursor/mcp.json"
+        },
+        {
+         "path": "experiments/hindsight-oauth/probe_codex.py"
+        },
+        {
+         "path": "install.sh"
+        },
+        {
+         "path": "pack/RTK.md"
+        },
+        {
+         "path": "pack/context-preparation.md"
+        },
+        {
+         "path": "pack/dependencies.json"
+        },
+        {
+         "path": "pack/hindsight/README.md"
+        },
+        {
+         "path": "pack/hindsight/templates/coding-agent.json"
+        },
+        {
+         "path": "pack/hindsight/templates/multi-agent-orchestrator.json"
+        },
+        {
+         "path": "pack/hindsight/templates/research.json"
+        },
+        {
+         "path": "pack/hooks/README.md"
+        },
+        {
+         "path": "pack/hooks/context-checkpoint.md"
+        },
+        {
+         "path": "pack/hooks/context-refresh.md"
+        },
+        {
+         "path": "pack/hooks/context-resume.md"
+        },
+        {
+         "path": "pack/hooks/pre-commit"
+        },
+        {
+         "path": "pack/hooks/pre-commit.md"
+        },
+        {
+         "path": "pack/hooks/session-bootstrap.md"
+        },
+        {
+         "path": "pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "pack/policy.md"
+        },
+        {
+         "path": "pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "pack/scripts/prepare-context"
+        },
+        {
+         "path": "pack/scripts/unit_check.py"
+        },
+        {
+         "path": "pack/templates/context-brief.md"
+        },
+        {
+         "path": "pack/templates/developer-spec.md"
+        },
+        {
+         "path": "pack/templates/task-record.md"
+        },
+        {
+         "path": "pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/marketplace.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/assets/logo.jpg"
+        },
+        {
+         "path": "packages/nda-harness-claude/bin/nda-plugin"
+        },
+        {
+         "path": "packages/nda-harness-claude/hooks/hooks.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/RTK.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/dependencies.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hindsight/README.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hindsight/templates/coding-agent.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hindsight/templates/multi-agent-orchestrator.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hindsight/templates/research.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/README.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/context-checkpoint.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/context-refresh.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/context-resume.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/pre-commit"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/pre-commit.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/session-bootstrap.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/scripts/prepare-context"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/scripts/unit_check.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/context-brief.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/developer-spec.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/task-record.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/__init__.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/bundled.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/credentials.py"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": [
+        {
+         "state": "APPROVED",
+         "author": {
+          "login": "thainhat04"
+         }
+        }
+       ]
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     },
+     {
+      "number": 24,
+      "title": "v0.0.5 feat: distribute NDA Harness through private client marketplaces",
+      "url": "https://github.com/pilacorp/nda-harness/pull/24",
+      "body": "Closes #20",
+      "headRefName": "implementation/client-marketplace",
+      "isDraft": false,
+      "state": "MERGED",
+      "reviewDecision": null,
+      "updatedAt": "2026-10-21T07:50:31Z",
+      "closingIssuesReferences": {
+       "nodes": []
+      },
+      "files": {
+       "nodes": [
+        {
+         "path": ".agents/plugins/marketplace.json"
+        },
+        {
+         "path": ".claude-plugin/marketplace.json"
+        },
+        {
+         "path": ".cursor-plugin/marketplace.json"
+        },
+        {
+         "path": ".nda-harness/profile.json"
+        },
+        {
+         "path": "INSTALLATION.md"
+        },
+        {
+         "path": "README.md"
+        },
+        {
+         "path": "bin/nda-harness"
+        },
+        {
+         "path": "bin/nda-plugin"
+        },
+        {
+         "path": "docs/compatibility/cli-installation-historical.md"
+        },
+        {
+         "path": "docs/compatibility/harness-plugin-implementation.md"
+        },
+        {
+         "path": "docs/compatibility/internal-client-marketplaces.md"
+        },
+        {
+         "path": "docs/compatibility/minimal-cli-phase.md"
+        },
+        {
+         "path": "docs/compatibility/minimal-cli.md"
+        },
+        {
+         "path": "docs/developer-integration.md"
+        },
+        {
+         "path": "docs/plugin-operations.md"
+        },
+        {
+         "path": "docs/superpowers/plans/2026-10-21-client-marketplace.md"
+        },
+        {
+         "path": "install.sh"
+        },
+        {
+         "path": "pack/context-preparation.md"
+        },
+        {
+         "path": "pack/dependencies.json"
+        },
+        {
+         "path": "pack/hooks/context-checkpoint.md"
+        },
+        {
+         "path": "pack/hooks/context-refresh.md"
+        },
+        {
+         "path": "pack/hooks/context-resume.md"
+        },
+        {
+         "path": "pack/hooks/pre-commit"
+        },
+        {
+         "path": "pack/hooks/pre-commit.md"
+        },
+        {
+         "path": "pack/hooks/session-bootstrap.md"
+        },
+        {
+         "path": "pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "pack/policy.md"
+        },
+        {
+         "path": "pack/scripts/prepare-context"
+        },
+        {
+         "path": "pack/templates/task-record.md"
+        },
+        {
+         "path": "pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/marketplace.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/.claude-plugin/plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/.mcp.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/assets/logo.jpg"
+        },
+        {
+         "path": "packages/nda-harness-claude/bin/nda-plugin"
+        },
+        {
+         "path": "packages/nda-harness-claude/hooks/hooks.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/nda-plugin.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/RTK.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/context-preparation.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/dependencies.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hindsight/README.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hindsight/templates/coding-agent.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hindsight/templates/multi-agent-orchestrator.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hindsight/templates/research.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/README.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/context-checkpoint.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/context-refresh.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/context-resume.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/pre-commit"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/pre-commit.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/session-bootstrap.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/hooks/task-prepare.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/policy.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/scripts/context_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/scripts/prepare-context"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/scripts/unit_check.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/context-brief.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/developer-spec.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/templates/task-record.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/pack/workflow.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/release.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/__init__.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/bundled.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/credentials.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/dependencies.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/files.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/hooks.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/memory.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/openrouter.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_build.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/plugin_runtime.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/project.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/scripts/nda_harness/skill_selection.py"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/brainstorming/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/brainstorming/builder-check-prompt.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/brainstorming/scripts/frame-template.html"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/brainstorming/scripts/helper.js"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/brainstorming/scripts/server.cjs"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/brainstorming/scripts/start-server.sh"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/brainstorming/scripts/stop-server.sh"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/brainstorming/visual-companion.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/catalog.json"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/catalog.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-checkpoint/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-refresh/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/context-resume/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/SKILL.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/analyst-common.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/cost-and-time.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/plan-adherence.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/quality-evidence.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/repeated-work.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/request-conflicts.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/scrub-audit.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/scrub.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/similar-session.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/skill-timeline.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/prompts/stumbles.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/references/context-safety.md"
+        },
+        {
+         "path": "packages/nda-harness-claude/skills/diagnosing-superpowers/references/github-issues.md"
+        }
+       ]
+      },
+      "latestReviews": {
+       "nodes": []
+      },
+      "commits": {
+       "nodes": [
+        {
+         "commit": {
+          "statusCheckRollup": null
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}
