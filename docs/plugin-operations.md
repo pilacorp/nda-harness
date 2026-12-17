@@ -22,12 +22,12 @@ The current target is Apple Silicon macOS with Python 3.9+ and Git on the client
    trust reviewed hooks. Confirm one NDA Harness activation and one set of its
    MCP servers. Do not hand-edit caches or copy OAuth credentials. A new identity
    can require the user's native authentication action; continuity is not promised.
-4. Preserve every project's `.nda-harness/config.json`, `.nda-harness/profile.json`, test command and bank
+4. Preserve every project's `.nda-harness/config.json`, `.nda-harness/profile.json` and bank
    identity. Run **nda-verify** in each active clone after an upgrade. If an old
    package cache was removed, protection is pending and commits must stay blocked.
    Run **nda-setup** from the newly installed package to rebind the existing hook
    wrapper; it reuses the project configuration and preserves prior hooks. Verify
-   again and exercise the configured tests before claiming protection restored.
+   again before claiming protection restored.
 
 This is a one-time identity migration. Later marketplace version upgrades use the
 native update commands without routine uninstall/reinstall.
@@ -214,9 +214,9 @@ SessionStart, UserPromptSubmit, and the context-checkpoint skill carry the
 reminder. If hooks are delayed, untrusted,
 missing or failed, use **nda-setup** for recovery. Never infer ready from install.
 
-The agent checks `.nda-harness/config.json` at the project directory and asks for a
-non-watch test command in chat. Explicit **Skip** stores `true`, passing without
-tests. No answer means pending. Hooks exchange JSON, not terminal wizard input.
+The agent checks `.nda-harness/config.json` and `.nda-harness/profile.json` at the
+project directory and runs **nda-setup**, which asks for no test command. Hooks
+exchange JSON, not terminal wizard input.
 Git commit hooks are installed only for a repository. The bank id is not derived
 from the Git remote. `select-bank` opens the Hindsight bank page, and setup stores
 the printed id with `--bank-id`. Existing project configuration is reused.
@@ -225,11 +225,11 @@ After answering, the plugin invokes its fixed-client packaged helper, for exampl
 
 ```sh
 /absolute/package/path/bin/nda-plugin setup --client codex \
-  --project /absolute/project --test-command 'npm run test:unit' \
+  --project /absolute/project \
   --bank-id chosen-bank
 ```
 
-Use `--skip-tests` only for explicit Skip. `--project-name example-app` identifies
+`--project-name example-app` identifies
 a project without a remote. `--remote origin` selects an explicitly chosen remote.
 Existing identity conflicts need reconciliation; never delete a profile to guess
 a new bank. Helpers always require --client; plugin skills supply it automatically.
@@ -237,11 +237,11 @@ a new bank. Helpers always require --client; plugin skills supply it automatical
 Commit `.nda-harness/config.json`. Add `.nda-harness/profile.json` and
 `.nda-harness/tasks/` to `.gitignore` and keep the personal profile and task
 records local; never stage or force-add task records. The profile holds memory
-and uses a different schema from the config, which holds the test command.
-No shared plugin assets, machine paths or credentials
-belong there. Every clone activates its local composed Git pre-commit hook. Existing
-checks run before configured tests, from the project root; either failure blocks
-commit. A missing config or removed runtime blocks the installed check.
+and uses a different schema from the config, which holds project configuration
+only. No shared plugin assets, machine paths or credentials
+belong there. Every clone activates its local composed Git pre-commit hook. The
+wrapper chains the repository's own executable pre-commit hook from the project
+root; a failure there blocks the commit. Readiness needs no test command.
 
 A project uses one memory system, stored as `memory.system`. NDA Hindsight is the
 only system a package includes today. When a later package offers more than

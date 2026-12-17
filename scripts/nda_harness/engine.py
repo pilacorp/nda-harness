@@ -110,7 +110,7 @@ def assets(source, options):
                 mode = 0o755 if path.stat().st_mode & 0o111 or relative.as_posix() in ("scripts/prepare-context", "hooks/pre-commit") else 0o644
                 result[relative] = (content, mode)
     if options["scope"] == "project":
-        profile = {"schema_version": 1, "test_command": options["test_command"], "spec_directory": "specs", "task_directory": ".nda-harness/tasks"}
+        profile = {"schema_version": 1, "spec_directory": "specs", "task_directory": ".nda-harness/tasks"}
         result[Path("profile.json")] = (json_bytes(profile), 0o644)
     hashes = {str(path): digest(content) for path, (content, _) in result.items()}
     revision = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
@@ -288,15 +288,6 @@ def verify(options, home, live_mcp=True):
             checks.append(result("git-registration", "failed", "Effective hook directory changed; reconcile setup."))
         else:
             checks.append(result("git-registration", "verified", "Worktree hook wrappers match the recorded registration."))
-        try:
-            profile = json.loads((pack / "profile.json").read_text())
-            command = profile["test_command"]
-            if not isinstance(command, str) or not command.strip():
-                raise ValueError()
-            run = subprocess.run(["/bin/sh", "-c", command], cwd=options["project"], capture_output=True, timeout=300)
-            checks.append(result("unit-tests", "verified" if run.returncode == 0 else "failed", "Configured unit-test command ran from the repository root; output is not retained."))
-        except (OSError, ValueError, KeyError, subprocess.TimeoutExpired):
-            checks.append(result("unit-tests", "failed", "Missing/invalid profile or test runtime failure; inspect locally."))
     for family in options["agents"]:
         adapter = REGISTRY[family]
         surfaces = detect(family)

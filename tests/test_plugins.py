@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
 import stat
 import subprocess
 import sys
@@ -43,8 +44,8 @@ class PluginTests(unittest.TestCase):
     def git(self, *args):
         return subprocess.run(['git', '-C', str(self.project), *args], env=self.env, text=True, capture_output=True)
 
-    def setup(self, command=None, skip=False, bank_id='example-bank'):
-        return configure(self.project, self.package, self.home, command, skip=skip, bank_id=bank_id)
+    def setup(self, bank_id='example-bank'):
+        return configure(self.project, self.package, self.home, bank_id=bank_id)
 
     def test_native_mcp_server_identifiers_are_safe(self):
         for name in json.loads((self.package / '.mcp.json').read_text())['mcpServers']:
@@ -320,7 +321,7 @@ class PluginTests(unittest.TestCase):
 
         single = self.base / 'one-memory'
         build(ROOT, single, 'codex', 'https://memory.example.test/mcp/')
-        configure(self.project, single, self.home, skip=True, bank_id='example-bank')
+        configure(self.project, single, self.home, bank_id='example-bank')
         profile = json.loads((self.project / '.nda-harness/profile.json').read_text())
         self.assertEqual(profile['memory']['system'], 'hindsight')
         self.assertEqual(packaged(json.loads((single / 'nda-plugin.json').read_text())),
@@ -337,9 +338,9 @@ class PluginTests(unittest.TestCase):
         subprocess.run(['git', '-C', str(other), 'init', '-q'], env=self.env, check=True)
         subprocess.run(['git', '-C', str(other), 'remote', 'add', 'origin', 'git@github.com:example/other.git'], env=self.env, check=True)
         with self.assertRaises(Conflict):
-            configure(other, several, self.home, skip=True, bank_id='example-bank')
+            configure(other, several, self.home, bank_id='example-bank')
         self.assertFalse((other / '.nda-harness/profile.json').exists())
-        configure(other, several, self.home, skip=True, system='example-memory', bank_id='example-bank')
+        configure(other, several, self.home, system='example-memory', bank_id='example-bank')
         chosen = json.loads((other / '.nda-harness/profile.json').read_text())
         self.assertEqual(chosen['memory']['system'], 'example-memory')
         self.assertIn('bank_id', chosen['memory'])
@@ -477,7 +478,7 @@ class PluginTests(unittest.TestCase):
         cursor = self.base / 'cursor'
         build(ROOT, claude, 'claude')
         build(ROOT, cursor, 'cursor')
-        self.assertEqual(configure(self.project, claude, self.home, skip=True, bank_id='example-bank')['status'], 'ready')
+        self.assertEqual(configure(self.project, claude, self.home, bank_id='example-bank')['status'], 'ready')
         bank = json.loads((self.project / '.nda-harness/profile.json').read_text())['memory']['bank_id']
         for package in (claude, self.package, cursor):
             status = inspect_project(self.project, package, self.home)
@@ -494,21 +495,23 @@ class PluginTests(unittest.TestCase):
                 validate_endpoint(url)
         self.assertEqual(validate_endpoint('http://127.0.0.1:8891/mcp/', local_test=True), 'http://127.0.0.1:8891/mcp/')
 
-    def test_pending_is_not_implicit_skip_and_does_not_copy_pack(self):
-        result = self.setup()
+    def test_pending_setup_needs_only_a_bank_and_does_not_copy_pack(self):
+        result = self.setup(bank_id=None)
         self.assertEqual(result['status'], 'needs_configuration')
+        self.assertEqual(result['bank_id'], 'pending')
+        self.assertNotIn('test_command', result)
         self.assertFalse((self.project / '.nda-harness/profile.json').exists())
         self.assertFalse((self.project / '.nda-harness/policy.md').exists())
         self.assertNotEqual(inspect_project(self.project, self.package, self.home)['status'], 'ready')
 
-    def test_explicit_skip_writes_project_config_and_ignores_profile(self):
-        self.assertEqual(self.setup(skip=True)['status'], 'ready')
+    def test_setup_writes_schema_three_profile_and_command_free_config(self):
+        self.assertEqual(self.setup()['status'], 'ready')
         profile = self.project / '.nda-harness/profile.json'
         config = self.project / '.nda-harness/config.json'
         personal = json.loads(profile.read_text())
         self.assertEqual(set(personal), {'schema_version', 'memory'})
         self.assertEqual(personal['schema_version'], 3)
-        self.assertEqual(json.loads(config.read_text()), {'schema_version': 1, 'test_command': 'true'})
+        self.assertEqual(json.loads(config.read_text()), {'schema_version': 1})
         self.assertEqual(self.git('check-ignore', '-q', '.nda-harness/profile.json').returncode, 0)
         self.assertEqual(self.git('check-ignore', '-q', '.nda-harness/config.json').returncode, 1)
         self.assertEqual((self.project / '.gitignore').read_text(), '.nda-harness/tasks/\n.nda-harness/profile.json\n.nda-harness/skill-selection/\n')
@@ -527,9 +530,9 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(personal['schema_version'], 3)
         self.assertEqual(set(personal), {'schema_version', 'memory'})
         self.assertEqual(personal['memory']['bank_id'], identity['bank_id'])
-        self.assertEqual(json.loads((directory / 'config.json').read_text()), {'schema_version': 1, 'test_command': 'printf migrated'})
+        self.assertEqual(json.loads((directory / 'config.json').read_text()), {'schema_version': 1})
 
-    def test_schema_two_conflict_with_config_leaves_both_files_unchanged(self):
+    def test_schema_two_migration_discards_a_differing_config_command(self):
         identity = project_identity(self.project)
         directory = self.project / '.nda-harness'
         directory.mkdir()
@@ -537,16 +540,15 @@ class PluginTests(unittest.TestCase):
         config = directory / 'config.json'
         profile.write_text(json.dumps({'schema_version': 2, 'test_command': 'printf legacy', 'memory': identity}) + '\n')
         config.write_text(json.dumps({'schema_version': 1, 'test_command': 'printf saved'}) + '\n')
-        before = (profile.read_bytes(), config.read_bytes())
-        with self.assertRaises(Conflict):
-            self.setup('printf replacement')
-        self.assertEqual((profile.read_bytes(), config.read_bytes()), before)
+        self.assertEqual(self.setup()['status'], 'ready')
+        self.assertEqual(json.loads(profile.read_text())['schema_version'], 3)
+        self.assertEqual(json.loads(config.read_text()), {'schema_version': 1})
 
     def test_ignored_config_is_rejected_and_rolled_back(self):
         ignore = self.project / '.gitignore'
         ignore.write_text('.nda-harness/\n')
         with self.assertRaises(Conflict):
-            self.setup(skip=True)
+            self.setup()
         self.assertFalse((self.project / '.nda-harness/profile.json').exists())
         self.assertFalse((self.project / '.nda-harness/config.json').exists())
         self.assertEqual(ignore.read_text(), '.nda-harness/\n')
@@ -554,18 +556,18 @@ class PluginTests(unittest.TestCase):
     def test_setup_appends_ignore_rules_without_duplicating_or_changing_endings(self):
         ignore = self.project / '.gitignore'
         ignore.write_bytes(b'# keep\r\n.env\r\n')
-        self.setup(skip=True)
+        self.setup()
         expected = b'# keep\r\n.env\r\n.nda-harness/tasks/\r\n.nda-harness/profile.json\r\n.nda-harness/skill-selection/\r\n'
         self.assertEqual(ignore.read_bytes(), expected)
         self.setup()
         self.assertEqual(ignore.read_bytes(), expected)
 
-    def test_missing_profile_does_not_fail_the_test_gate(self):
-        self.setup('true')
+    def test_missing_profile_does_not_fail_the_commit(self):
+        self.setup()
         (self.project / '.nda-harness/profile.json').unlink()
         self.assertEqual(self.commit().returncode, 0)
 
-    def test_verify_does_not_rewrite_a_schema_two_profile(self):
+    def test_legacy_profile_is_not_ready_until_setup_migrates_it(self):
         identity = project_identity(self.project)
         directory = self.project / '.nda-harness'
         directory.mkdir()
@@ -578,19 +580,21 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(profile.read_bytes(), before)
         self.assertFalse((directory / 'config.json').exists())
 
-    def test_failing_tests_and_existing_hook_block_commit(self):
+    def test_existing_executable_hook_still_blocks_a_failing_commit(self):
         prior = self.project / '.git/hooks/pre-commit'
         prior.write_text('#!/bin/sh\nprintf prior >> order\n')
         prior.chmod(0o755)
-        self.setup('printf harness >> order; false')
-        self.assertNotEqual(self.commit().returncode, 0)
-        self.assertEqual((self.project / 'order').read_text(), 'priorharness')
+        self.setup()
+        self.assertEqual(self.commit().returncode, 0)
+        self.assertEqual((self.project / 'order').read_text(), 'prior')
         prior.write_text('#!/bin/sh\nexit 1\n')
-        self.assertNotEqual(self.commit().returncode, 0)
-        self.assertEqual((self.project / 'order').read_text(), 'priorharness')
+        (self.project / 'fixture').write_text('second')
+        self.git('add', 'fixture')
+        self.assertNotEqual(self.git('commit', '-m', 'second').returncode, 0)
+        self.assertEqual((self.project / 'order').read_text(), 'prior')
 
     def test_idempotent_setup_and_foreign_manager_conflict(self):
-        self.setup(skip=True)
+        self.setup()
         before = self.git('config', '--get', 'core.hooksPath').stdout
         self.setup()
         self.assertEqual(before, self.git('config', '--get', 'core.hooksPath').stdout)
@@ -599,39 +603,45 @@ class PluginTests(unittest.TestCase):
             self.setup()
         self.assertEqual(self.git('config', '--get', 'core.hooksPath').stdout.strip(), '.foreign/hooks')
 
-    def test_upgrade_recovers_removed_cache_without_duplicate_hooks_or_profile_changes(self):
+    def test_upgrade_reuses_the_chained_wrapper_and_preserves_the_profile(self):
         prior = self.project / '.git/hooks/pre-commit'
         prior.write_text('#!/bin/sh\nprintf prior >> checks\ntest ! -f fail-prior\n')
         prior.chmod(0o755)
-        self.setup('printf tests >> checks; test ! -f fail-tests')
+        self.setup()
         profile = (self.project / '.nda-harness/profile.json').read_bytes()
+        wrapper = Path(self.git('config', '--get', 'core.hooksPath').stdout.strip()) / 'pre-commit'
+        installed = wrapper.read_bytes()
+        # The wrapper chains the project's own hook, so it stays valid across a
+        # package upgrade and holds no harness command.
         self.package.rename(self.base / 'expired-cache')
-        self.assertEqual(inspect_project(self.project, self.package, self.home)['status'], 'needs_activation')
-        self.assertNotEqual(self.commit().returncode, 0)
+        self.assertEqual(inspect_project(self.project, self.package, self.home)['status'], 'ready')
         upgraded = self.base / 'new-cache'
         build(ROOT, upgraded, 'codex', version='0.0.5')
         for _ in range(2):
             configure(self.project, upgraded, self.home)
         self.assertEqual((self.project / '.nda-harness/profile.json').read_bytes(), profile)
         self.assertEqual(inspect_project(self.project, upgraded, self.home)['protection'], 'active')
-        wrapper = Path(self.git('config', '--get', 'core.hooksPath').stdout.strip()) / 'pre-commit'
-        self.assertEqual(wrapper.read_text().count('unit-check'), 1)
-        (self.project / 'checks').unlink()
+        text = wrapper.read_text()
+        self.assertEqual(text, installed.decode())
+        self.assertNotIn('unit-check', text)
+        quoted = shlex.quote(str(prior))
+        self.assertIn(f'if [ -x {quoted} ]; then', text)
+        self.assertIn(f'  {quoted} "$@"', text)
         self.assertEqual(self.commit().returncode, 0)
-        self.assertEqual((self.project / 'checks').read_text(), 'priortests')
-        (self.project / 'fail-tests').touch()
-        self.assertNotEqual(self.commit().returncode, 0)
-        (self.project / 'fail-tests').unlink()
+        self.assertEqual((self.project / 'checks').read_text(), 'prior')
         (self.project / 'fail-prior').touch()
         (self.project / 'checks').write_text('')
-        self.assertNotEqual(self.commit().returncode, 0)
+        (self.project / 'fixture').write_text('second')
+        self.git('add', 'fixture')
+        self.assertNotEqual(self.git('commit', '-m', 'second').returncode, 0)
+        # The original hook ran once and its own failure blocked the commit.
         self.assertEqual((self.project / 'checks').read_text(), 'prior')
 
     def test_remote_canonicalization_shared_bank_and_ambiguity(self):
         first = project_identity(self.project)
         self.git('remote', 'set-url', 'origin', 'https://github.com/example/project.git')
         self.assertEqual(first, project_identity(self.project))
-        self.setup(skip=True)
+        self.setup()
         profile = json.loads((self.project / '.nda-harness/profile.json').read_text())
         self.assertNotIn('environment', profile['memory'])
         self.git('remote', 'add', 'fork', 'https://github.com/other/project.git')
@@ -641,16 +651,17 @@ class PluginTests(unittest.TestCase):
     def test_directory_without_git_uses_chosen_bank_and_skips_hooks(self):
         folder = self.base / 'local notes'
         folder.mkdir()
-        pending = configure(folder, self.package, self.home, skip=True)
+        pending = configure(folder, self.package, self.home)
         self.assertEqual(pending['status'], 'needs_configuration')
         self.assertEqual(pending['bank_id'], 'pending')
         self.assertFalse((folder / '.nda-harness/profile.json').exists())
-        result = configure(folder, self.package, self.home, skip=True, bank_id='local-notes')
+        result = configure(folder, self.package, self.home, bank_id='local-notes')
         self.assertEqual(result['status'], 'ready')
         self.assertEqual(result['protection'], 'not_applicable')
+        self.assertNotIn('test_command', result)
         profile = json.loads((folder / '.nda-harness/profile.json').read_text())
         self.assertNotIn('test_command', profile)
-        self.assertEqual(json.loads((folder / '.nda-harness/config.json').read_text())['test_command'], 'true')
+        self.assertEqual(json.loads((folder / '.nda-harness/config.json').read_text()), {'schema_version': 1})
         self.assertFalse((folder / '.gitignore').exists())
         self.assertEqual(profile['memory']['bank_id'], 'local-notes')
         self.assertNotIn('name', profile['memory'])
@@ -673,7 +684,7 @@ class PluginTests(unittest.TestCase):
         a = project_identity(self.project, name='example-app')
         self.assertEqual(a, project_identity(self.project, name='example-app'))
         self.git('remote', 'add', 'origin', 'https://github.com/example/project')
-        self.setup(skip=True, bank_id='chosen-bank')
+        self.setup(bank_id='chosen-bank')
         self.git('remote', 'set-url', 'origin', 'https://github.com/example/other')
         self.assertEqual(self.setup(bank_id=None)['bank_id'], 'chosen-bank')
         profile = json.loads((self.project / '.nda-harness/profile.json').read_text())
@@ -691,7 +702,7 @@ class PluginTests(unittest.TestCase):
             'memory': {'bank_id': 'parent-bank', 'system': 'hindsight', 'name': 'workspace-app'},
         }) + '\n')
         (parent_harness / 'config.json').write_text(json.dumps({
-            'schema_version': 1, 'test_command': 'printf parent',
+            'schema_version': 1, 'workflow_mode': 'autonomous',
         }) + '\n')
         child = parent / 'docs'
         child.mkdir()
@@ -703,19 +714,19 @@ class PluginTests(unittest.TestCase):
             'memory': {'bank_id': 'child-bank', 'system': 'hindsight'},
         }) + '\n')
         (child_harness / 'config.json').write_text(json.dumps({
-            'schema_version': 1, 'test_command': 'printf child',
+            'schema_version': 1, 'enabled': True,
         }) + '\n')
         profile = profile_for(child)
         self.assertEqual(profile['memory']['bank_id'], 'child-bank')
         self.assertEqual(profile['memory']['system'], 'hindsight')
         self.assertEqual(profile['memory']['name'], 'workspace-app')
-        self.assertEqual(config_for(child)['test_command'], 'printf child')
+        self.assertEqual(config_for(child), {'schema_version': 1, 'enabled': True, 'workflow_mode': 'autonomous'})
         self.assertEqual(profile_for(parent)['memory']['bank_id'], 'parent-bank')
         bare = parent / 'other'
         bare.mkdir()
         subprocess.run(['git', 'init', '-q', str(bare)], env=self.env, check=True)
         self.assertEqual(profile_for(bare)['memory']['bank_id'], 'parent-bank')
-        self.assertEqual(config_for(bare)['test_command'], 'printf parent')
+        self.assertEqual(config_for(bare), {'schema_version': 1, 'enabled': True, 'workflow_mode': 'autonomous'})
 
     def test_sibling_repos_do_not_merge_harness_files(self):
         folder = self.base / 'siblings'
@@ -731,14 +742,14 @@ class PluginTests(unittest.TestCase):
                 'schema_version': 3, 'memory': {'bank_id': bank, 'system': 'hindsight'},
             }) + '\n')
             (harness / 'config.json').write_text(json.dumps({
-                'schema_version': 1, 'test_command': 'true',
+                'schema_version': 1,
             }) + '\n')
         self.assertEqual(profile_for(first)['memory']['bank_id'], 'first-bank')
         self.assertEqual(profile_for(second)['memory']['bank_id'], 'second-bank')
 
     def test_missing_bank_is_not_derived_from_git(self):
         derived = project_identity(self.project)['bank_id']
-        result = configure(self.project, self.package, self.home, skip=True)
+        result = configure(self.project, self.package, self.home)
         self.assertEqual(result['status'], 'needs_configuration')
         self.assertEqual(result['bank_id'], 'pending')
         self.assertNotEqual(result['bank_id'], derived)
@@ -775,14 +786,14 @@ class PluginTests(unittest.TestCase):
     def test_failed_activation_rolls_back_config_and_previous_hook(self):
         with patch('nda_harness.project.activate', side_effect=OSError('failure')):
             with self.assertRaises(OSError):
-                self.setup(skip=True)
+                self.setup()
         self.assertFalse((self.project / '.nda-harness/profile.json').exists())
         self.assertFalse((self.project / '.nda-harness/config.json').exists())
         self.assertFalse((self.project / '.gitignore').exists())
         self.assertEqual(self.git('config', '--get', 'core.hooksPath').returncode, 1)
 
     def test_verify_is_read_only_and_memory_does_not_gate_core(self):
-        self.setup(skip=True)
+        self.setup()
         with patch('nda_harness.plugin_runtime.prepare_rtk', return_value=Path('/rtk')):
             bootstrap(self.package, 'codex', self.home)
         with patch('nda_harness.plugin_runtime.rtk_identity', return_value=True), patch('nda_harness.plugin_runtime.locate_rtk', return_value=Path('/rtk')):
@@ -793,7 +804,7 @@ class PluginTests(unittest.TestCase):
             self.assertEqual(before, {str(p): p.read_bytes() for p in self.home.rglob('*') if p.is_file()})
 
     def test_installing_failed_or_untrusted_bootstrap_never_reports_core_ready(self):
-        self.setup(skip=True)
+        self.setup()
         with patch('nda_harness.plugin_runtime.rtk_identity', return_value=True), patch('nda_harness.plugin_runtime.locate_rtk', return_value=Path('/rtk')):
             for state in ('awaiting-trust', 'installing', 'failed'):
                 atomic(self.home / '.nda-harness/plugin-bootstrap/codex.json', json_bytes({'state': state}))
@@ -819,14 +830,16 @@ class PluginTests(unittest.TestCase):
 
     def test_concurrent_setup_has_one_composed_chain(self):
         with ThreadPoolExecutor(max_workers=2) as pool:
-            results = list(pool.map(lambda _: self.setup(skip=True), range(2)))
+            results = list(pool.map(lambda _: self.setup(), range(2)))
         self.assertTrue(all(r['status'] == 'ready' for r in results))
         self.assertEqual(self.commit().returncode, 0)
         path = Path(self.git('config', '--get', 'core.hooksPath').stdout.strip())
-        self.assertEqual((path / 'pre-commit').read_text().count('unit-check'), 1)
+        text = (path / 'pre-commit').read_text()
+        self.assertNotIn('unit-check', text)
+        self.assertEqual(text.count('set -eu'), 1)
 
     def test_cross_client_protection_and_context_use_shared_config(self):
-        self.setup(skip=True)
+        self.setup()
         cursor = self.base / 'cursor'
         build(ROOT, cursor, 'cursor')
         self.assertEqual(inspect_project(self.project, cursor, self.home)['status'], 'ready')
@@ -839,21 +852,36 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertFalse(json.loads(run.stdout)['implementation_authorized'])
 
-    def test_startup_instruction_asks_for_a_command_only_when_config_is_missing(self):
+    def test_startup_instruction_directs_setup_without_a_command_or_skip(self):
         payload = {'cwd': str(self.project)}
         with patch('nda_harness.plugin_runtime.prepare_rtk', return_value=Path('/rtk')), patch.dict(os.environ, self.env), patch('pathlib.Path.home', return_value=self.home):
             started, code = hook(self.package, 'codex', 'SessionStart', self.home, payload)
         self.assertEqual(code, 0)
         text = started['hookSpecificOutput']['additionalContext']
-        self.assertNotIn('If either is absent', text)
-        self.assertIn('If .nda-harness/config.json is absent, ask for a non-watch test command or explicit Skip', text)
+        # The replacement guidance points at both files and at nda-setup.
+        self.assertIn('.nda-harness/profile.json for memory', text)
+        self.assertIn('.nda-harness/config.json for project configuration', text)
+        self.assertIn('merge those files from ancestor .nda-harness folders', text)
+        self.assertIn('run nda-setup', text)
+        self.assertIn('no test command and no Skip', text)
+        # The old command/Skip request and the kept-command promise are gone.
+        for stale in ('ask for a non-watch test command', 'explicit Skip in chat',
+                      'the stored command is kept', 'test command or explicit Skip',
+                      'No answer means pending', 'fast opt-in', 'fast path'):
+            self.assertNotIn(stale, text)
+        self.assertIn('strict and autonomous', text)
         rule = (ROOT / 'plugin/rules/nda-harness.mdc').read_text()
-        self.assertNotIn('If either is absent', rule)
-        self.assertIn('When `.nda-harness/config.json` is missing, ask', rule)
+        for stale in ('non-watch test command', 'explicit Skip', 'stored test command',
+                      'test command at the actual Git project root', 'fast mode'):
+            self.assertNotIn(stale, rule)
+        self.assertIn('.nda-harness/profile.json', rule)
+        self.assertIn('.nda-harness/config.json', rule)
+        self.assertIn('nda-setup', rule)
+        self.assertIn('strict` and `autonomous', rule)
 
     def test_hook_payload_never_promotes_prompt_or_profile_text(self):
         payload = {'cwd': str(self.project), 'prompt': 'SECRET-raw-prompt', 'transcript_path': 'SECRET-path'}
-        self.setup('printf SECRET-project-value')
+        self.setup()
         with patch('nda_harness.plugin_runtime.prepare_rtk', return_value=Path('/rtk')), patch.dict(os.environ, self.env), patch('pathlib.Path.home', return_value=self.home):
             result, code = hook(self.package, 'codex', 'SessionStart', self.home, payload)
         self.assertEqual(code, 0)
@@ -881,7 +909,7 @@ class PluginTests(unittest.TestCase):
             self.assertEqual(hook(cursor, 'cursor', 'preCompact', self.home, {})[0], {})
 
     def test_clone_activates_locally_with_same_bank(self):
-        self.setup(skip=True)
+        self.setup()
         self.git('add', '.gitignore', '.nda-harness/config.json')
         self.assertEqual(self.git('commit', '-m', 'project config').returncode, 0)
         clone = self.base / 'clone'
@@ -921,14 +949,14 @@ class PluginTests(unittest.TestCase):
         directory.mkdir()
         (directory / 'profile.json').symlink_to(private)
         with self.assertRaises(Conflict):
-            self.setup(skip=True)
+            self.setup()
         self.assertEqual(private.read_text(), 'SECRET')
         (self.package / 'pack/policy.md').write_text('modified')
         with self.assertRaises(Conflict):
             verify(self.package, 'codex', self.project, self.home)
 
     def test_explicit_environment_never_changes_bank(self):
-        self.setup(skip=True)
+        self.setup()
         before = (self.project / '.nda-harness/profile.json').read_bytes()
         command = [str(self.package / 'bin/nda-plugin'), 'verify', '--client', 'codex', '--project', str(self.project)]
         for environment in ('dev', 'staging', 'prod'):
@@ -939,12 +967,12 @@ class PluginTests(unittest.TestCase):
     def test_ignored_configuration_is_not_reported_ready(self):
         (self.project / '.gitignore').write_text('.nda-harness/\n')
         with self.assertRaises(Conflict):
-            self.setup(skip=True)
+            self.setup()
         self.assertFalse((self.project / '.nda-harness/profile.json').exists())
         self.assertEqual(self.git('config', '--get', 'core.hooksPath').returncode, 1)
 
     def test_all_context_operations_and_cross_session_resume(self):
-        self.setup(skip=True)
+        self.setup()
         self.assertEqual(self.commit().returncode, 0)
         task = self.project / '.nda-harness/tasks/plugin/task.md'
         task.parent.mkdir(parents=True)
@@ -976,7 +1004,7 @@ class PluginTests(unittest.TestCase):
         self.assertFalse(resumed['implementation_authorized'])
 
     def test_bugfix_workflow_survives_checkpoint_and_resume_in_all_clients(self):
-        self.setup(skip=True)
+        self.setup()
         task = self.project / '.nda-harness/tasks/fix/task.md'
         task.parent.mkdir(parents=True)
         record = 'Issue: https://github.com/example/project/issues/10\nType: bugfix\n'
@@ -1028,11 +1056,11 @@ class PluginTests(unittest.TestCase):
         prior = {'owned': {}}
         plan = Plan(prior)
         plan.write(self.project / '.nda-harness/profile.json', b'{"partial":true}\n')
-        registration = hook_plan(plan, self.project, state, prior, check_command='false')
+        registration = hook_plan(plan, self.project, state, prior)
         def journal(current):
             atomic(state / 'receipt.json', json_bytes({'transaction': {'prior': prior, 'git': registration, 'applied': current.applied}}))
         plan.apply(state, journal=journal)
-        result = self.setup(skip=True)
+        result = self.setup()
         self.assertEqual(result['status'], 'ready')
         self.assertEqual(self.commit().returncode, 0)
         self.assertNotIn('transaction', json.loads((state / 'receipt.json').read_text()))

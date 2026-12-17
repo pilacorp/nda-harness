@@ -4,7 +4,7 @@ NDA Harness defines a shared development workflow for the internal team using Co
 
 The GitHub issue is the feature spec. The proposed harness helps the tech lead write, review, and revise its problem, users, outcome, scope, expected behavior, acceptance criteria, constraints, and open decisions. Supporting documents are linked when useful; no separate feature-spec document is required.
 
-Developer work starts with that issue created by an authorized tech lead. In the default strict workflow, the developer submits an implementation-ready spec for human approval and merge, then ships code and tests in a second PR from the same issue-numbered branch. Repositories can [opt into fast SDD](pack/workflow.md#fast-feature-path) to ship the spec, code, and tests in one PR. Fast mode requires an owner to sign off on the exact spec before implementation and review the final head before merge. Material issue edits require fresh approval.
+Developer work starts with that issue created by an authorized tech lead. In the default strict workflow, the developer submits an implementation-ready spec for human approval and merge, then ships code and tests in a second PR from the same issue-numbered branch. A repository can instead commit `"workflow_mode": "autonomous"` to `.nda-harness/config.json`, which keeps the same local spec, TDD and independent review sequence without a GitHub issue, owner sign-off, spec PR or credentials. `strict` and `autonomous` are the only workflow modes.
 
 Bug fixes that restore established intended behavior use a shorter path. Record
 `Type: bugfix` in the GitHub issue body when creating it and apply the `bug` label
@@ -19,7 +19,7 @@ workflow. See [the packaged workflow](pack/workflow.md#bug-fix-path).
 
 Harness TDD uses focused unit tests in the code repository. QA owns integration and end-to-end verification; the harness does not require agents to build those test suites.
 
-The proposed local hook set includes a Git `pre-commit` hook that runs configured unit tests and blocks failing commits, alongside CI merge checks.
+The proposed local hook set includes a Git `pre-commit` hook that chains the repository's own executable hook and blocks failing commits, alongside CI merge checks. The harness does not store or run a configured test command.
 
 Optional Hindsight memory connects directly through each client's native MCP OAuth.
 After the user authenticates in plugin details, agents recall and retain useful
@@ -74,8 +74,8 @@ version **0.0.16**, tracked from `main`. The
 
 The shared package builder produces native plugins with full specialist and pinned
 Superpowers skills, Context7 MCP, trusted startup bootstrap, five context operations,
-and project Git test protection. On entry, the agent asks for a project's test command
-or explicit Skip; `.nda-harness/config.json` is committed project configuration
+and project Git protection. On entry, the agent runs `nda-setup`, which asks for no
+test command; `.nda-harness/config.json` is committed project configuration
 and `.nda-harness/profile.json` is the local memory record.
 Task records stay local in Git-ignored `.nda-harness/tasks/`, with shared assets
 remaining in the plugin.

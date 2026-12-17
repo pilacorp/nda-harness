@@ -9,13 +9,14 @@ is pinned and bundled; RTK bootstraps under native trust controls; Context7 is a
 native MCP registration. Python 3.9+ and Git must be on the GUI client's PATH.
 Initial support is Apple Silicon macOS.
 
-On project entry run session-bootstrap. Missing `.nda-harness/config.json` means
-answering the test-command question in chat or explicitly Skip (`true`, no tests).
-Pending configuration blocks dependent implementation; diagnostic conversation stays
-available. Commit `.nda-harness/config.json`. Keep `.nda-harness/profile.json` and
-task records local. Every clone activates
-its local composed pre-commit hook; existing hooks and configured tests must pass.
-Shared policy and skills stay in the plugin.
+On project entry run session-bootstrap. A missing `.nda-harness/config.json` or
+`.nda-harness/profile.json` means running `nda-setup`, which asks for no test
+command. Pending configuration blocks dependent implementation; diagnostic
+conversation stays available. Commit `.nda-harness/config.json`. Keep
+`.nda-harness/profile.json` and task records local. Every clone activates its
+local composed pre-commit hook; the wrapper chains the repository's own executable
+pre-commit hook, and a failure there still blocks the commit. Readiness does not
+depend on a test command. Shared policy and skills stay in the plugin.
 
 Use nda-verify before dependent work, especially during Cursor asynchronous startup.
 Trust/installing/failed/pending states never imply ready. Use nda-setup to recover.
@@ -23,9 +24,11 @@ Verification does not repair, run tests or access memory content.
 
 Read full packaged policy/workflow and applicable repo instructions. Developer work
 needs the authorized tech-lead issue and a matching, approved developer spec before
-behavior-change implementation. Strict mode requires a spec merge. The authenticated
-target branch can [opt into fast mode](../pack/workflow.md#fast-feature-path) with
-revision-bound owner sign-off instead. The owner can explicitly authorize exceptions.
+behavior-change implementation. Strict mode requires a spec merge. A repository can
+instead commit `"workflow_mode": "autonomous"`, which keeps the same local spec,
+TDD and independent review sequence without a GitHub issue, owner sign-off, spec PR
+or credentials; `strict` and `autonomous` are the only modes. The owner can
+explicitly authorize exceptions.
 Hooks never authenticate roles or grant approvals.
 
 Use task-prepare with an explicit task record, role and stage, then focused unit
