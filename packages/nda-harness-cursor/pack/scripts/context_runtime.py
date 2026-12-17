@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -133,11 +134,46 @@ def harness_layers(root):
     return found
 
 
+def valid_config(config):
+    """Mirror ``validate_config``: schema 1 with optional enabled/workflow_mode.
+
+    A present ``test_command`` is still validated as a nonempty command string
+    without NUL, then ignored. No command is read or returned.
+    """
+    if not isinstance(config, dict) or 'schema_version' not in config:
+        return False
+    if set(config) - {'schema_version', 'enabled', 'workflow_mode', 'test_command'}:
+        return False
+    if type(config['schema_version']) is not int or config['schema_version'] != 1:
+        return False
+    if 'test_command' in config:
+        command = config['test_command']
+        if not isinstance(command, str) or not command.strip() or '\x00' in command:
+            return False
+    if type(config.get('enabled', True)) is not bool:
+        return False
+    return config.get('workflow_mode', 'strict') in ('strict', 'autonomous')
+
+
+_BANK_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,190}")
+
+
+def valid_bank_id(bank_id):
+    """Local copy of bank_select.valid_bank_id; this module stays stdlib-only."""
+    return isinstance(bank_id, str) and len(bank_id.encode()) <= 192 and _BANK_ID.fullmatch(bank_id) is not None
+
+
 def merged_harness(root):
-    """Return (profile, config) with the repo folder overriding ancestors."""
+    """Return (profile, config, root_config_invalid) with the repo overriding ancestors.
+
+    A config layer counts when it validates as schema 1, so an invalid ancestor
+    is skipped. The project-root config is reported separately: a present but
+    invalid file must not be mistaken for an absent one. No test command is read.
+    """
     memory = {}
-    command = None
+    saw_config = False
     saw_profile = False
+    root_config_invalid = False
     for layer in harness_layers(root):
         profile_path = layer / ".nda-harness/profile.json"
         config_path = layer / ".nda-harness/config.json"
@@ -148,11 +184,10 @@ def merged_harness(root):
                 if layer == root:
                     raise
                 personal = None
-            if isinstance(personal, dict) and isinstance(personal.get("memory"), dict):
+            if (isinstance(personal, dict) and type(personal.get("schema_version")) is int
+                    and personal.get("schema_version") == 3 and isinstance(personal.get("memory"), dict)):
                 memory.update(personal["memory"])
                 saw_profile = True
-                if personal.get("schema_version") in (1, 2) and isinstance(personal.get("test_command"), str):
-                    command = personal["test_command"]
         if config_path.is_file() and not config_path.is_symlink():
             try:
                 project_config = json.loads(config_path.read_text())
@@ -160,11 +195,13 @@ def merged_harness(root):
                 if layer == root:
                     raise
                 project_config = None
-            if isinstance(project_config, dict) and isinstance(project_config.get("test_command"), str):
-                command = project_config["test_command"]
+            if valid_config(project_config):
+                saw_config = True
+            elif layer == root:
+                root_config_invalid = True
     profile = {"schema_version": 3, "memory": memory} if saw_profile else None
-    config = {"schema_version": 1, "test_command": command} if command else None
-    return profile, config
+    config = {"schema_version": 1} if saw_config else None
+    return profile, config, root_config_invalid
 
 
 def prepare(args):
@@ -175,40 +212,32 @@ def prepare(args):
     # A directory that is not a repository is its own project root.
     pack = Path(__file__).resolve().parents[1]
     adopted_pack = root / ".nda-harness"
-    merged_profile, merged_config = merged_harness(root)
+    merged_profile, _, root_config_invalid = merged_harness(root)
     profile = adopted_pack / "profile.json"
     config = adopted_pack / "config.json"
     blockers = []
     branch = git(root, "branch", "--show-current").decode().strip()
     head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
     if not profile.is_file():
+        # Ancestor layout: merged memory must name a valid bank and a present
+        # project-root config must validate; an invalid ancestor is skipped.
         try:
-            personal, project_config = merged_harness(root)
-            memory = personal.get("memory") if isinstance(personal, dict) else None
-            if not isinstance(memory, dict) or not memory.get("bank_id"):
+            memory = merged_profile.get("memory") if isinstance(merged_profile, dict) else None
+            if not isinstance(memory, dict) or not valid_bank_id(memory.get("bank_id")):
                 raise ValueError()
-            if not isinstance(project_config, dict) or not project_config.get("test_command"):
+            if root_config_invalid:
                 raise ValueError()
         except (ValueError, OSError, AttributeError, TypeError):
             blockers.append("Project setup/profile required; user installation does not adopt this checkout")
     else:
         try:
             personal = json.loads(profile.read_text())
+            memory = personal.get("memory")
+            if (type(personal.get("schema_version")) is not int or personal.get("schema_version") != 3
+                    or not isinstance(memory, dict) or not valid_bank_id(memory.get("bank_id"))):
+                raise ValueError()
             if config.is_file():
-                project_config = json.loads(config.read_text())
-                memory = personal.get("memory")
-                if personal.get("schema_version") != 3 or not isinstance(memory, dict) or not memory.get("bank_id"):
-                    raise ValueError()
-                if project_config.get("schema_version") != 1 or not project_config.get("test_command"):
-                    raise ValueError()
-            elif personal.get("schema_version") in (1, 2) and personal.get("test_command"):
-                pass
-            else:
-                _, project_config = merged_harness(root)
-                memory = personal.get("memory")
-                if personal.get("schema_version") != 3 or not isinstance(memory, dict) or not memory.get("bank_id"):
-                    raise ValueError()
-                if not isinstance(project_config, dict) or not project_config.get("test_command"):
+                if not valid_config(json.loads(config.read_text())):
                     raise ValueError()
         except (ValueError, OSError, AttributeError, TypeError):
             blockers.append("Invalid project profile; reconcile setup")

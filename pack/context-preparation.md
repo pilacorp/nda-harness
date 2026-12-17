@@ -7,8 +7,8 @@ installation path; no global CLI or per-project pack is required. Pass the actua
 Git worktree root, an explicit selected task record and a local session identity.
 
 On entry check `.nda-harness/profile.json` for memory and `.nda-harness/config.json`
-for the test command. Ask for a non-watch test command in agent chat when the
-config is missing. Only explicit Skip stores `true`; absent input stays pending.
+for project configuration. Run `nda-setup` when either is missing or incomplete;
+it asks for no test command and no Skip.
 The bank id is the one stored in the profile. It is chosen on the Hindsight bank
 page during setup, not derived from the Git remote or a project name. A missing
 profile means run `select-bank`, then setup with `--bank-id`.
@@ -17,6 +17,7 @@ Local Git protection must also be activated in every clone. Commit
 `.nda-harness/`, add `.nda-harness/profile.json` and `.nda-harness/tasks/` to
 `.gitignore`, and never stage or force-add task records. Shared policy/skills
 stay in this plugin. Run nda-setup for recovery and nda-verify for read-only checks.
+Readiness needs no test command.
 
 The older `pack/scripts/prepare-context` helper remains an internal metadata
 collector. Plugin context skills add clone-local protection checks around it.
@@ -25,10 +26,11 @@ Use `--role tech-lead` without a record for issue drafting. Task records must be
 explicitly created/saved by the agent, never inferred from a branch name. They
 use templates/task-record.md. Feature implementation requires a real local spec
 and independent remote prerequisite checks. The five local context operations
-never perform them. Follow workflow.md to resolve strict or fast mode from
+never perform them. Follow workflow.md to resolve strict or autonomous mode from
 the authenticated target branch at start, resume and dependent transitions.
-Use the separate `workflow-check` command for fast evidence; a task record or
-local config cannot authorize fast mode. The local test gate makes no such calls.
+Autonomous mode still needs a reviewed spec and independent reviews; a task record
+or local config cannot authorize a mode change. The local Git pre-commit hook makes
+no RAG or memory calls.
 `Type: bugfix` mirrors the live issue's `bug` label or `Type: bugfix` body field
 for the workflow.md bug-fix path; absent local Type means feature. At issue
 creation, use templates/bug-issue.md and follow workflow.md's publishing instructions.

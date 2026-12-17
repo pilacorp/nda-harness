@@ -91,7 +91,7 @@ class PromptTests(unittest.TestCase):
 
     def test_verify_prompts_for_missing_selections_only(self):
         with patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.select_options", side_effect=[["claude"], ["user"]]) as menu, patch("builtins.input", side_effect=AssertionError("unexpected text prompt")):
-            options = collect_options("verify", None, None, None, None)
+            options = collect_options("verify", None, None, None)
         self.assertEqual(options["agents"], ["claude"])
         self.assertEqual(options["scope"], "user")
         self.assertEqual(menu.call_count, 2)
@@ -110,7 +110,7 @@ sys.path.insert(0, sys.argv[1])
 from nda_harness.cli import collect_options
 before = termios.tcgetattr(0)
 try:
-    options = collect_options("verify", None, None, None, None)
+    options = collect_options("verify", None, None, None)
     print("RESULT=" + json.dumps(options), flush=True)
 except (KeyboardInterrupt, EOFError):
     print("CANCELLED", flush=True)

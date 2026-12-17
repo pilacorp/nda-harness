@@ -34,7 +34,7 @@ class CliTests(unittest.TestCase):
         self.project = self.base / "project with spaces"
         self.project.mkdir()
         subprocess.run(["git", "init", "-q", str(self.project)], check=True)
-        self.options = {"agents": ["codex", "cursor"], "scope": "project", "project": self.project, "test_command": "true"}
+        self.options = {"agents": ["codex", "cursor"], "scope": "project", "project": self.project}
 
     def setup(self, **changes):
         options = {**self.options, **changes}
@@ -81,14 +81,14 @@ class CliTests(unittest.TestCase):
 
     def test_no_flags_user_flow(self):
         with patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.select_options", side_effect=[["codex"], ["user"]]) as prompt:
-            options = collect_options("setup", None, None, None, None)
+            options = collect_options("setup", None, None, None)
         self.assertEqual(options["scope"], "user")
         self.assertEqual(prompt.call_count, 2)
 
     def test_noninteractive_missing_options(self):
         with patch("sys.stdin.isatty", return_value=False):
             with self.assertRaisesRegex(ValueError, "--agents.*--scope"):
-                collect_options("setup", None, None, None, None)
+                collect_options("setup", None, None, None)
 
     def test_detected_project_requires_confirmation_from_root_or_subfolder(self):
         nested = self.project / "src"
@@ -96,7 +96,7 @@ class CliTests(unittest.TestCase):
         for directory in (self.project, nested):
             for command in ("setup", "verify"):
                 with self.subTest(directory=directory, command=command), patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.Path.cwd", return_value=directory), patch("nda_harness.cli.select_options", return_value=[str(self.project)]) as menu, patch("builtins.input", side_effect=AssertionError("unexpected text prompt")):
-                    options = collect_options(command, "claude", "project", None, "true" if command == "setup" else None)
+                    options = collect_options(command, "claude", "project", None)
                 self.assertEqual(options["project"], self.project)
                 menu.assert_called_once()
                 self.assertIn(str(self.project), menu.call_args.args[1][0][1])
@@ -104,22 +104,22 @@ class CliTests(unittest.TestCase):
 
     def test_choose_other_project_retries_invalid_root(self):
         with patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.detect_project", return_value=self.project), patch("nda_harness.cli.select_options", return_value=[""]), patch("builtins.input", side_effect=[str(self.home), str(self.project)]), patch("sys.stderr", new_callable=io.StringIO):
-            options = collect_options("setup", "claude", "project", None, "true")
+            options = collect_options("setup", "claude", "project", None)
         self.assertEqual(options["project"], self.project)
 
     def test_no_detected_repository_asks_for_path(self):
         with patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.Path.cwd", return_value=self.home), patch("nda_harness.cli.select_options", side_effect=AssertionError("unexpected menu")), patch("builtins.input", return_value=str(self.project)) as prompt:
-            options = collect_options("verify", "claude", "project", None, None)
+            options = collect_options("verify", "claude", "project", None)
         self.assertEqual(options["project"], self.project)
         prompt.assert_called_once()
 
     def test_supplied_project_user_scope_and_nonterminal_skip_detection(self):
         with patch("nda_harness.cli.detect_project", side_effect=AssertionError("unexpected detection")):
-            options = collect_options("verify", "claude", "project", str(self.project), None)
+            options = collect_options("verify", "claude", "project", str(self.project))
             self.assertEqual(options["project"], self.project)
-            self.assertIsNone(collect_options("verify", "claude", "user", None, None)["project"])
+            self.assertIsNone(collect_options("verify", "claude", "user", None)["project"])
             with patch("sys.stdin.isatty", return_value=False), self.assertRaisesRegex(ValueError, "--project"):
-                collect_options("verify", "claude", "project", None, None)
+                collect_options("verify", "claude", "project", None)
 
     def test_detect_linked_worktree_root(self):
         env = {"HOME": str(self.home), "PATH": os.environ["PATH"]}
@@ -132,7 +132,7 @@ class CliTests(unittest.TestCase):
     def test_cancel_repository_confirmation_does_not_install(self):
         for error in (KeyboardInterrupt, EOFError):
             with self.subTest(error=error), patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.detect_project", return_value=self.project), patch("nda_harness.cli.select_options", side_effect=error), patch("nda_harness.cli.install") as install, patch("sys.stderr", new_callable=io.StringIO):
-                self.assertEqual(main(["setup", "--agents", "claude", "--scope", "project", "--test-command", "true"]), 130)
+                self.assertEqual(main(["setup", "--agents", "claude", "--scope", "project"]), 130)
             install.assert_not_called()
 
     def test_detection_failure_falls_back_to_path_prompt(self):
@@ -205,7 +205,7 @@ class CliTests(unittest.TestCase):
         self.setup()
         self.assertFalse(ignore.exists())
         ignore.write_text(".env\n")
-        self.setup(scope="user", project=None, test_command=None)
+        self.setup(scope="user", project=None)
         self.assertEqual(ignore.read_text(), ".env\n")
 
     def test_gitignore_update_is_rolled_back_after_apply_failure(self):
@@ -249,7 +249,7 @@ class CliTests(unittest.TestCase):
         self.assertFalse((pack / "policy.md").exists())
 
     def test_user_scope_has_no_project_hook(self):
-        self.setup(scope="user", project=None, test_command=None)
+        self.setup(scope="user", project=None)
         self.assertTrue((self.home / ".nda-harness/pack/templates/developer-spec.md").exists())
         self.assertFalse((self.project / ".nda-harness").exists())
         self.assertEqual(subprocess.run(["git", "-C", str(self.project), "config", "--get", "core.hooksPath"], capture_output=True).returncode, 1)
@@ -316,48 +316,49 @@ class CliTests(unittest.TestCase):
         self.assertEqual(subprocess.run(["git", "-C", str(self.project), "config", "--get", "core.hooksPath"], capture_output=True, text=True).stdout.strip(), str(foreign))
         self.assertTrue(Path(applied["receipt"]).is_file())
 
-    def test_partial_flags_preserve_supplied_values(self):
-        with patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.select_options", side_effect=[["project"], ["enter"]]) as menu, patch("builtins.input", return_value="python3 -m unittest") as prompt:
-            options = collect_options("setup", "codex", None, str(self.project), None)
+    def test_partial_flags_preserve_supplied_values_and_ask_no_command(self):
+        with patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.select_options", side_effect=[["project"]]) as menu, patch("builtins.input", side_effect=AssertionError("unexpected command prompt")):
+            options = collect_options("setup", "codex", None, str(self.project))
         self.assertEqual(options["agents"], ["codex"])
         self.assertEqual(options["project"], self.project)
-        self.assertEqual(prompt.call_count, 1)
-        self.assertEqual(menu.call_count, 2)
-        self.assertEqual(options["test_command"], "python3 -m unittest")
+        self.assertEqual(menu.call_count, 1)
+        self.assertNotIn("test_command", options)
 
-    def test_skip_test_command_never_reads_text_and_installs_true(self):
-        with patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.select_options", return_value=["skip"]) as menu, patch("builtins.input", side_effect=AssertionError("unexpected text prompt")):
-            options = collect_options("setup", "codex", "project", str(self.project), None)
-        self.assertEqual(options["test_command"], "true")
-        menu.assert_called_once_with("Non-watch unit-test command", [("enter", "Enter a unit-test command"), ("skip", "Skip unit tests (use true)")])
+    def test_setup_installs_a_profile_without_a_test_command(self):
+        with patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.select_options", return_value=["project"]), patch("builtins.input", side_effect=AssertionError("unexpected text prompt")):
+            options = collect_options("setup", "codex", "project", str(self.project))
         applied = self.setup(**options)
-        self.assertEqual(json.loads((Path(applied["pack"]) / "profile.json").read_text())["test_command"], "true")
+        profile = json.loads((Path(applied["pack"]) / "profile.json").read_text())
+        self.assertNotIn("test_command", profile)
+        self.assertEqual(profile, {"schema_version": 1, "spec_directory": "specs",
+                                   "task_directory": ".nda-harness/tasks"})
 
-    def test_enter_test_command_retries_empty_and_noninteractive_still_requires_flag(self):
-        with patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.select_options", return_value=["enter"]), patch("builtins.input", side_effect=["", "python3 -m unittest"]), patch("sys.stderr", new_callable=io.StringIO):
-            options = collect_options("setup", "codex", "project", str(self.project), None)
-        self.assertEqual(options["test_command"], "python3 -m unittest")
-        with patch("sys.stdin.isatty", return_value=False), patch("nda_harness.cli.select_options", side_effect=AssertionError("unexpected menu")), self.assertRaisesRegex(ValueError, "--test-command"):
-            collect_options("setup", "codex", "project", str(self.project), None)
+    def test_noninteractive_setup_never_requires_a_command_flag(self):
+        with patch("sys.stdin.isatty", return_value=False), patch("nda_harness.cli.select_options", side_effect=AssertionError("unexpected menu")):
+            options = collect_options("setup", "codex", "project", str(self.project))
+        self.assertEqual(options["project"], self.project)
+        self.assertNotIn("test_command", options)
 
-    def test_cancel_test_command_menu_returns_130_before_install(self):
+    def test_cancel_scope_menu_returns_130_before_install(self):
         for error in (KeyboardInterrupt, EOFError):
             with self.subTest(error=error), patch("sys.stdin.isatty", return_value=True), patch("nda_harness.cli.select_options", side_effect=error), patch("nda_harness.cli.install") as install, patch("sys.stderr", new_callable=io.StringIO):
-                self.assertEqual(main(["setup", "--agents", "codex", "--scope", "project", "--project", str(self.project)]), 130)
+                self.assertEqual(main(["setup", "--agents", "codex", "--project", str(self.project)]), 130)
             install.assert_not_called()
 
     def test_full_flags_do_not_prompt(self):
         with patch("builtins.input", side_effect=AssertionError("unexpected prompt")), patch("nda_harness.cli.select_options", side_effect=AssertionError("unexpected menu")):
-            options = collect_options("setup", "codex,cursor,codex", "project", str(self.project), "true")
+            options = collect_options("setup", "codex,cursor,codex", "project", str(self.project))
         self.assertEqual(options["agents"], ["codex", "cursor"])
 
     def test_user_scope_rejects_project_flags(self):
         with self.assertRaisesRegex(ValueError, "User scope rejects"):
-            collect_options("setup", "codex", "user", str(self.project), None)
+            collect_options("setup", "codex", "user", str(self.project))
 
-    def test_verify_rejects_test_command(self):
-        with self.assertRaisesRegex(ValueError, "verify rejects"):
-            collect_options("verify", "codex", "project", str(self.project), "true")
+    def test_verify_needs_no_command_flag(self):
+        with patch("sys.stdin.isatty", return_value=False):
+            options = collect_options("verify", "codex", "project", str(self.project))
+        self.assertEqual(options["project"], self.project)
+        self.assertNotIn("test_command", options)
 
     def test_malformed_toml_is_not_overwritten(self):
         config = self.project / ".codex/config.toml"
@@ -383,10 +384,18 @@ class CliTests(unittest.TestCase):
 
     def test_runtime_is_self_contained(self):
         self.setup()
+        # The installed helper must run without site-packages and report through
+        # sanitized JSON. A CLI pack profile is pack metadata, not the schema-3
+        # personal profile, so readiness is correctly blocked rather than inferred
+        # from a stored test command.
         helper = self.project / ".nda-harness/scripts/prepare-context"
         result = subprocess.run([str(helper), "session-bootstrap", "--project", str(self.project)], cwd=self.home, env={"HOME": str(self.home), "PATH": os.environ["PATH"]}, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('"operation": "session-bootstrap"', result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["operation"], "session-bootstrap")
+        self.assertEqual(report["status"], "blocked")
+        self.assertIn("Invalid project profile", " ".join(report["blockers"]))
+        self.assertNotIn("test_command", json.dumps(report))
 
 
 if __name__ == "__main__":

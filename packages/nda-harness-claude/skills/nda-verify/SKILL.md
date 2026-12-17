@@ -7,7 +7,8 @@ If `.nda-harness/config.json` in this project has `"enabled": false`, reply with
 
 Run `${CLAUDE_PLUGIN_ROOT}/bin/nda-plugin verify --client claude --project <actual-root>`
 from this plugin's resolved path. Verification reads configuration and asset hashes;
-it does not run configured tests, install dependencies, alter hooks, log in, export
+it runs no test command and no unit-test shell check, does not install dependencies,
+alter hooks, log in, export
 credentials, or call memory read/write tools. Report pending checks honestly.
 
 Core readiness means local package/dependency/project protection checks passed.
