@@ -40,7 +40,7 @@ def detect_project():
         return None
 
 
-def collect_options(command, agents, scope, project, test_command):
+def collect_options(command, agents, scope, project):
     terminal = sys.stdin.isatty()
     def ask(label, parse):
         while True:
@@ -54,13 +54,10 @@ def collect_options(command, agents, scope, project, test_command):
         missing.append("--agents")
     if not scope:
         missing.append("--scope")
-    if scope == "project":
-        if not project:
-            missing.append("--project")
-        if command == "setup" and not test_command:
-            missing.append("--test-command")
+    if scope == "project" and not project:
+        missing.append("--project")
     if missing and not terminal:
-        raise ValueError("Missing required flags: " + ", ".join(missing) + "; project scope also requires --project and --test-command for setup.")
+        raise ValueError("Missing required flags: " + ", ".join(missing) + "; project scope also requires --project.")
     labels = {"codex": "Codex", "cursor": "Cursor", "claude": "Claude Code"}
     selected = agents_value(agents) if agents else select_options("Agents", [(name, labels.get(name, name)) for name in REGISTRY], multiple=True)
     def scope_value(raw):
@@ -72,9 +69,9 @@ def collect_options(command, agents, scope, project, test_command):
         ("user", "User - personal registrations, no Git hooks"),
     ])[0]
     if scope == "user":
-        if project is not None or test_command is not None:
-            raise ValueError("User scope rejects --project and --test-command.")
-        return {"agents": selected, "scope": scope, "project": None, "test_command": None}
+        if project is not None:
+            raise ValueError("User scope rejects --project.")
+        return {"agents": selected, "scope": scope, "project": None}
     if not project and not terminal:
         raise ValueError("Missing required flag: --project")
     if not project:
@@ -85,42 +82,23 @@ def collect_options(command, agents, scope, project, test_command):
                 ("", "Choose another folder"),
             ])[0]
     project = project_value(project) if project else ask("Target Git worktree root", project_value)
-    if command == "verify":
-        if test_command is not None:
-            raise ValueError("verify rejects --test-command; it reads the installed profile.")
-    else:
-        def test_value(raw):
-            if not raw.strip():
-                raise ValueError("--test-command must be an explicit nonempty non-watch unit-test command.")
-            return raw
-        if not test_command and not terminal:
-            raise ValueError("Missing required flag: --test-command")
-        if test_command is None:
-            choice = select_options("Non-watch unit-test command", [
-                ("enter", "Enter a unit-test command"),
-                ("skip", "Skip unit tests (use true)"),
-            ])[0]
-            test_command = "true" if choice == "skip" else ask("Non-watch unit-test command (will execute from repository root)", test_value)
-        else:
-            test_command = test_value(test_command)
-    return {"agents": selected, "scope": scope, "project": project, "test_command": test_command}
+    return {"agents": selected, "scope": scope, "project": project}
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="nda-harness", description="Configure Codex/Cursor/Claude Code on Apple Silicon macOS. Agents must already be installed. Changes are backed up; automatic verification reports session-only checks as pending without observation prompts.", epilog="Examples: ./bin/nda-harness setup; ./bin/nda-harness setup --agents codex,cursor,claude --scope project --project /path/to/repository --test-command 'npm run test:unit'; ./bin/nda-harness verify --agents claude --scope user")
+    parser = argparse.ArgumentParser(prog="nda-harness", description="Configure Codex/Cursor/Claude Code on Apple Silicon macOS. Agents must already be installed. Changes are backed up; automatic verification reports session-only checks as pending without observation prompts.", epilog="Examples: ./bin/nda-harness setup; ./bin/nda-harness setup --agents codex,cursor,claude --scope project --project /path/to/repository; ./bin/nda-harness verify --agents claude --scope user")
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("setup", "verify"):
         sub = commands.add_parser(name, help="Guided " + name + "; full flags skip option prompts. Exit 0=verified, 1=failed, 2=invalid/prerequisite/conflict, 3=manual pending, 130=interrupted.")
         sub.add_argument("--agents", help="Comma-separated " + ",".join(REGISTRY))
         sub.add_argument("--scope", help="project or user; user scope activates no Git hooks")
         sub.add_argument("--project", help="Existing Git worktree root; when omitted interactively, detect from the current folder and confirm")
-        sub.add_argument("--test-command", help="setup project only: explicit non-watch unit command; executed by setup/verify/pre-commit")
     args = parser.parse_args(argv)
     try:
         import tomlkit
         if tomlkit.__version__ != "0.13.3":
             raise ValueError("CLI dependency bundle version mismatch; reinstall from an intact checkout.")
-        options = collect_options(args.command, args.agents, args.scope, args.project, args.test_command)
+        options = collect_options(args.command, args.agents, args.scope, args.project)
         source = Path(__file__).resolve().parents[2]
         home = Path.home().resolve()
         if args.command == "setup":

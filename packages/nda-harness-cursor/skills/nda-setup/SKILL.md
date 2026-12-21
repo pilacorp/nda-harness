@@ -10,17 +10,13 @@ Run the packaged `${CURSOR_PLUGIN_ROOT}/bin/nda-plugin setup --client cursor --p
 using the plugin's resolved absolute install path, quoted as a single executable.
 Do not require a global nda-harness executable or a source checkout.
 
-Read the full packaged policy and workflow. For a new project, ask for its non-watch
-test command in chat, offering Skip. Then pass the exact user-chosen command as one
-`--test-command` argument, or `--skip-tests` only for explicit Skip. Never infer Skip
-from absent input, failures, or noninteractive hooks. Avoid commands containing
-credentials; configure references to local secret stores instead.
-
-Git commit hooks are installed only for a repository. The bank id is not derived
+Read the full packaged policy and workflow. For a new project, run setup directly:
+it asks for no test command and no Skip. Git commit hooks are installed only for a
+repository. The bank id is not derived
 from the Git remote or a project name. When the profile has no bank id, run
 `select-bank`. That opens `https://hindsight.pila.vn/harness/bank` and waits for
-the user to choose or create a bank. Pass the printed id to setup as `--bank-id`,
-together with the test command or `--skip-tests`. A later setup reuses the stored
+the user to choose or create a bank. Pass the printed id to setup as `--bank-id`.
+A later setup reuses the stored
 id and does not open the page. Do not call `create_bank` from the agent.
 
 Commit `.nda-harness/config.json`. Add `.nda-harness/profile.json` and
@@ -28,9 +24,9 @@ Commit `.nda-harness/config.json`. Add `.nda-harness/profile.json` and
 and task records local; never stage or force-add `task.md` or other files in
 that directory. Do not copy plugin assets or private state into
 the project. Local activation must run on each clone.
-Test command configuration is owner-controlled and executes at Git commit from
-the repository root. Both existing hooks and the configured command must pass.
-
+The installed pre-commit wrapper chains the repository's own executable pre-commit
+hook from the project root, and a failure there blocks the commit. The harness
+stores and runs no test command.
 Python 3.9+, Git and the supported Apple Silicon macOS host are prerequisites.
 Bootstrap installs the checksum-pinned RTK if absent. Superpowers skills and full
 support assets are bundled. Context7 is a native packaged MCP registration; inspect

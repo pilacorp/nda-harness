@@ -172,16 +172,24 @@ def stored_profile(project):
 _MEMORY_KEYS = {'identity_sha256', 'bank_id', 'remote', 'name', 'system'}
 
 
+WORKFLOW_MODES = ('strict', 'autonomous')
+
+
 def validate_config(config):
-    required = {'schema_version', 'test_command'}
-    if (not isinstance(config, dict) or not required <= config.keys()
-            or config.keys() - required - {'enabled', 'workflow_mode'}
+    """Validate schema 1. A present test_command is checked for compatibility, then dropped."""
+    if (not isinstance(config, dict)
+            or not {'schema_version'} <= config.keys()
+            or config.keys() - {'schema_version', 'enabled', 'workflow_mode', 'test_command'}
             or type(config['schema_version']) is not int or config['schema_version'] != 1
-            or not _valid_command(config['test_command'])
+            or ('test_command' in config and not _valid_command(config['test_command']))
             or type(config.get('enabled', True)) is not bool
-            or config.get('workflow_mode', 'strict') not in ('strict', 'fast')):
+            or config.get('workflow_mode', 'strict') not in WORKFLOW_MODES):
         raise Conflict('Project configuration is invalid; reconcile configuration before dependent work.')
-    return config
+    resolved = {'schema_version': 1}
+    for key in ('enabled', 'workflow_mode'):
+        if key in config:
+            resolved[key] = config[key]
+    return resolved
 
 
 def directory_config(project):
@@ -250,14 +258,14 @@ def effective_profile(project):
 
 
 def effective_config(project):
-    """Merge test commands. A config.json in the repo replaces an outer one.
+    """Merge ``enabled`` and ``workflow_mode`` across the harness layers.
 
-    ``enabled`` merges by key. A layer that omits it leaves the outer value.
-    A missing field means the project stays on.
+    Inner explicit values override outer ones. A layer that omits a field
+    leaves the outer value in place; defaults are on and ``strict``. No valid
+    config in any layer means the project has no committed configuration.
     """
     project = Path(project).resolve()
-    command = None
-    enabled = True
+    resolved = None
     for root in harness_layers(project):
         try:
             config = directory_config(root)
@@ -265,17 +273,13 @@ def effective_config(project):
             if Path(root).resolve() == project:
                 raise
             continue
-        if config:
-            command = config['test_command']
-            if 'enabled' in config:
-                enabled = config['enabled']
+        if not config:
             continue
-        kind, profile = _layer_profile(root, project)
-        if kind == 'legacy':
-            command = profile['test_command']
-    if command is None:
-        return None
-    return {'schema_version': 1, 'test_command': command, 'enabled': enabled}
+        resolved = resolved or {'schema_version': 1, 'enabled': True, 'workflow_mode': 'strict'}
+        for key in ('enabled', 'workflow_mode'):
+            if key in config:
+                resolved[key] = config[key]
+    return resolved
 
 
 def project_disabled(project):
@@ -328,12 +332,10 @@ def recover(state, project, receipt):
     return prior
 
 
-def configure(project, package, home, test_command=None, *, skip=False, name=None, remote=None, system=None, bank_id=None, enable=False):
+def configure(project, package, home, *, test_command=None, skip=False, name=None, remote=None, system=None, bank_id=None, enable=False):
     project, package, home = root_for(project), Path(package).resolve(), Path(home).resolve()
-    if skip and test_command is not None:
-        raise Conflict('Use an explicit test command or explicit Skip.')
-    if test_command is not None and (not isinstance(test_command, str) or not test_command.strip() or '\x00' in test_command):
-        raise Conflict('Provide a nonempty non-watch test command or explicit Skip.')
+    if test_command is not None or skip:
+        raise Conflict('The harness no longer accepts a test command or Skip; run setup without them.')
     state = state_for(project, home)
     with locked(state):
         receipt = recover(state, project, load_json(state / 'receipt.json', {'owned': {}}))
@@ -341,29 +343,20 @@ def configure(project, package, home, test_command=None, *, skip=False, name=Non
         previous = stored if kind == 'current' else None
         legacy = stored if kind == 'legacy' else None
         existing = directory_config(project)
-        if legacy and existing and existing['test_command'] != legacy['test_command']:
-            raise Conflict('Project test command conflicts with the saved profile; reconcile the two files before setup.')
         selection = (previous or legacy or {}).get('memory', {})
         # name and remote no longer choose the bank. They remain accepted so older callers do not break.
         del name, remote
         bank = resolve_bank_id(selection.get('bank_id'), bank_id)
-        command = 'true' if skip else test_command if test_command is not None else existing['test_command'] if existing else legacy['test_command'] if legacy else None
-        if command is None or bank is None:
-            pending = {'status': 'needs_configuration', 'protection': 'incomplete'}
-            if command is None:
-                pending['test_command'] = 'pending'
-                pending['next'] = 'Ask the user for a non-watch test command or explicit Skip in agent chat; never infer Skip.'
-            if bank is None:
-                pending['bank_id'] = 'pending'
-                pending.setdefault('next', 'Run select-bank so the user can choose or create a Hindsight bank, then rerun setup with --bank-id.')
-            return pending
+        if bank is None:
+            return {'status': 'needs_configuration', 'protection': 'incomplete', 'bank_id': 'pending',
+                    'next': 'Run select-bank so the user can choose or create a Hindsight bank, then rerun setup with --bank-id.'}
         from nda_harness.memory import select_system
         chosen = select_system(load_json(package / 'nda-plugin.json') or {}, requested=system, previous=selection.get('system'))
         memory = {'bank_id': bank}
         if chosen:
             memory['system'] = chosen
         profile = {'schema_version': 3, 'memory': memory}
-        project_config = {'schema_version': 1, 'test_command': command}
+        project_config = {'schema_version': 1}
         if existing and 'workflow_mode' in existing:
             project_config['workflow_mode'] = existing['workflow_mode']
         if enable:
@@ -378,8 +371,7 @@ def configure(project, package, home, test_command=None, *, skip=False, name=Non
         registration = None
         if repository:
             ensure_project_gitignore(plan, project)
-            check = shlex.join([str(package / 'bin/nda-plugin'), 'unit-check', '--client', config['client'], '--project', str(project)])
-            registration = hook_plan(plan, project, state, receipt, check_command=check)
+            registration = hook_plan(plan, project, state, receipt)
         def journal(current):
             transaction = {'prior': receipt, 'applied': current.applied}
             if registration:
@@ -403,21 +395,19 @@ def configure(project, package, home, test_command=None, *, skip=False, name=Non
                 atomic(state / 'receipt.json', json_bytes(receipt))
             raise
     return {'status': 'ready', 'protection': 'active' if is_repository(project) else 'not_applicable',
-            'test_command': 'skipped' if command == 'true' else 'configured',
             'bank_id': bank, 'environment': 'dev'}
 
 
 def inspect_project(project, package, home):
     project = root_for(project)
     kind, profile = effective_profile(project)
-    project_config = effective_config(project)
-    if kind != 'current' or project_config is None:
+    # A present config must validate; an absent one is not itself a blocker.
+    effective_config(project)
+    if kind != 'current':
         return {'status': 'needs_configuration', 'protection': 'incomplete'}
-    command = project_config['test_command']
     if not is_repository(project):
         return {'status': 'ready', 'protection': 'not_applicable',
-                'bank_id': profile['memory']['bank_id'], 'environment': 'dev',
-                'test_command': 'skipped' if command == 'true' else 'configured'}
+                'bank_id': profile['memory']['bank_id'], 'environment': 'dev'}
     if git(project, 'check-ignore', '-q', '.nda-harness/config.json').returncode == 0:
         raise Conflict('Project configuration is ignored by Git; reconcile ignore rules.')
     state = state_for(project, home)
@@ -427,9 +417,6 @@ def inspect_project(project, package, home):
     wrapper = state / 'hooks/pre-commit'
     active = active and wrapper.is_file() and not wrapper.is_symlink() and os.access(wrapper, os.X_OK)
     if active:
-        active_package = Path(receipt.get('package', ''))
-        expected_command = shlex.join([str(active_package / 'bin/nda-plugin'), 'unit-check', '--client', receipt.get('client', ''), '--project', str(project)])
-        active = (active_package / 'bin/nda-plugin').is_file() and expected_command in wrapper.read_text() and digest(wrapper.read_bytes()) == receipt.get('owned', {}).get(str(wrapper) + '::file')
+        active = digest(wrapper.read_bytes()) == receipt.get('owned', {}).get(str(wrapper) + '::file')
     return {'status': 'ready' if active else 'needs_activation', 'protection': 'active' if active else 'incomplete',
-            'bank_id': profile['memory']['bank_id'], 'environment': 'dev',
-            'test_command': 'skipped' if command == 'true' else 'configured'}
+            'bank_id': profile['memory']['bank_id'], 'environment': 'dev'}

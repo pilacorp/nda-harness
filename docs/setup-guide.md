@@ -10,8 +10,6 @@ Hindsight authentication in each client you use.
   Silicon macOS. Python 3.9+ and Git must be available on the client's PATH.
 - Have access to the private `pilacorp/nda-harness` repository. Cursor private
   team marketplaces require Teams or Enterprise and an administrator's setup.
-- Prepare a non-watch unit test command for your project, such as
-  `npm run test:unit`, or explicitly choose **Skip**.
 - Have a personal OpenRouter key available for skill selection. Hindsight sign-in
   is separate; its server-side OpenRouter key is managed by the server owner.
 
@@ -33,9 +31,7 @@ Hindsight authentication in each client you use.
    Startup attempts bootstrap automatically. It installs pinned RTK if absent,
    exposes bundled Superpowers, and registers Context7. `nda-setup` also recovers
    incomplete startup; installation alone does not establish readiness.
-3. Answer the test-command question in chat. Supply the exact command to run
-   from the repository root, or explicitly answer **Skip** to configure a passing
-   `true` command with no tests. Setup then opens the Hindsight page where you
+3. Setup asks for no test command. It opens the Hindsight page where you
    choose or create a memory bank. That bank id is stored in
    `.nda-harness/profile.json`. It is not derived from the Git remote.
 4. Review the resulting project files. Commit `.nda-harness/config.json` and
@@ -49,10 +45,10 @@ Hindsight authentication in each client you use.
    > connection status. Report Hindsight separately.
 
    Core checks should pass. Independently confirm trusted hook execution and
-   Context7 tool discovery in the client. Run your configured test command too:
-   `nda-verify` does not run it. The Git pre-commit hook composes existing checks
-   with that command; either failure blocks a commit. With **Skip**, only the
-   configured test step is bypassed.
+   Context7 tool discovery in the client. Readiness does not depend on a test
+   command: `nda-verify` runs no unit-test check, and the Git pre-commit hook only
+   chains the repository's own executable pre-commit hook. A failure in that hook
+   still blocks the commit.
 
 A pending native check is not completed onboarding. A helper exit code of `3`
 means native checks remain pending; `2` indicates a configuration, prerequisite,
@@ -154,8 +150,8 @@ provider call, or shell rerun. Legacy CLI selection still returns
 
 - NDA Harness is enabled once in the client, its hooks are trusted, and core
   project verification passes.
-- The project profile is committed, task records are ignored, the configured
-  test command passes (or Skip was explicit), and native hook/Context7 checks
+- The project configuration is committed, the personal profile and task records
+  are ignored, readiness needs no test command, and native hook/Context7 checks
   have been observed.
 - Hindsight has authenticated native tool discovery, or is explicitly recorded
   as optional and disconnected/pending.

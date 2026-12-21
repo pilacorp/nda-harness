@@ -9,7 +9,7 @@ registration is not claimed or installed in this phase.
 
 ## Implementation and registration
 
-Runs the original pre-commit first, then the profile unit-test command from the worktree root. Propagates either failure without changing staging.
+Runs only the original executable pre-commit with the original arguments from the worktree root, under `set -eu`. It embeds no harness command and never execs `nda-plugin unit-check` or `.nda-harness/hooks/pre-commit`. An original-hook failure still blocks the commit and staging is not modified.
 
 Source: `hooks/pre-commit` plus `scripts/unit_check.py` for H-01;
 `scripts/prepare-context` plus `scripts/context_runtime.py` for H-02–H-06.
@@ -20,11 +20,12 @@ plugin files or unrelated lifecycle handlers are rewritten.
 
 ## Inputs, outputs and order
 
-H-01 reads `config.json` and executes only its explicit unit-test command;
-the original executable runs first with original arguments from the Git root.
-Other Git events pass through to their original executables. Unit command timeout
-is 300 seconds; Python 3.9+ is required on the actual client PATH. Failure blocks
-the commit; neither staging nor stash is changed.
+H-01 reads no `config.json`, `profile.json` or command, and `scripts/unit_check.py`
+exits `0` without reading them. The original executable runs with the original
+arguments from the Git root.
+Other Git events pass through to their original executables. Python 3.9+ is
+required on the actual client PATH. An original-hook failure blocks the commit;
+neither staging nor stash is changed.
 
 Context operations accept the actual project root, explicit role/task/stage when
 applicable and a non-secret session identity. JSON schema 1 reports local identity,
@@ -39,7 +40,7 @@ Context metadata never grants approval or guarantees injected native context.
 git commit in a disposable adopted worktree
 ```
 
-Attempt disposable commits with passing/failing unit commands; inspect unchanged HEAD on failure. Expected result: Missing/invalid config, missing/old Python, original-hook failure or runner failure blocks the commit.
+Attempt disposable commits with a passing and a failing original hook; inspect unchanged HEAD and unchanged staging on failure. Expected result: the original hook runs once, its failure blocks the commit, a missing original hook lets the commit pass, and the packaged hook plus `unit_check.py` exit `0` without reading a command.
 Linked specification cases: TC-09, TC-10, TC-11, TC-12, TC-13. Runtime works independently of the installer
 checkout/virtual environment and from a different working directory.
 

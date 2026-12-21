@@ -20,11 +20,12 @@ plugin files or unrelated lifecycle handlers are rewritten.
 
 ## Inputs, outputs and order
 
-H-01 reads `config.json` and executes only its explicit unit-test command;
-the original executable runs first with original arguments from the Git root.
-Other Git events pass through to their original executables. Unit command timeout
-is 300 seconds; Python 3.9+ is required on the actual client PATH. Failure blocks
-the commit; neither staging nor stash is changed.
+H-01 reads no `config.json`, `profile.json` or command, and `scripts/unit_check.py`
+exits `0` without reading them. It runs only the repository's own executable
+pre-commit with the original arguments from the Git root.
+Other Git events pass through to their original executables. Python 3.9+ is
+required on the actual client PATH. An original-hook failure blocks the commit;
+neither staging nor stash is changed.
 
 Context operations accept the actual project root, explicit role/task/stage when
 applicable and a non-secret session identity. JSON schema 1 reports local identity,

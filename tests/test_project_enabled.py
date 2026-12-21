@@ -33,8 +33,10 @@ class ProjectEnabledTests(unittest.TestCase):
         subprocess.run(['git', '-C', str(self.project), 'remote', 'add', 'origin', 'git@github.com:example/pet.git'], env=self.env, check=True)
         self.package = build(ROOT, self.base / 'cursor', 'cursor')
 
-    def write_config(self, project, command='true', enabled=None):
-        body = {'schema_version': 1, 'test_command': command}
+    def write_config(self, project, workflow_mode=None, enabled=None):
+        body = {'schema_version': 1}
+        if workflow_mode is not None:
+            body['workflow_mode'] = workflow_mode
         if enabled is not None:
             body['enabled'] = enabled
         path = project / '.nda-harness'
@@ -54,19 +56,20 @@ class ProjectEnabledTests(unittest.TestCase):
         parent = self.base / 'workspace'
         parent.mkdir()
         subprocess.run(['git', 'init', '-q', str(parent)], env=self.env, check=True)
-        self.write_config(parent, command='printf parent', enabled=False)
+        self.write_config(parent, workflow_mode='autonomous', enabled=False)
         child = parent / 'pet'
         child.mkdir()
         subprocess.run(['git', 'init', '-q', str(child)], env=self.env, check=True)
-        self.write_config(child, command='printf child')
+        self.write_config(child)
         self.assertFalse(config_for(child)['enabled'])
-        self.assertEqual(config_for(child)['test_command'], 'printf child')
-        self.write_config(child, command='printf child', enabled=True)
+        self.assertEqual(config_for(child)['workflow_mode'], 'autonomous')
+        self.write_config(child, workflow_mode='strict', enabled=True)
         self.assertTrue(config_for(child)['enabled'])
+        self.assertEqual(config_for(child)['workflow_mode'], 'strict')
 
-    def test_unit_check_skips_the_test_command_when_disabled(self):
+    def test_unit_check_is_a_no_op_and_never_runs_a_command(self):
         marker = self.project / 'ran-tests'
-        self.write_config(self.project, command=f'touch {marker}', enabled=False)
+        self.write_config(self.project, enabled=False)
         self.assertEqual(unit_check(self.project), 0)
         self.assertFalse(marker.exists())
 
