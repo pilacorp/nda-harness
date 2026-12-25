@@ -1,7 +1,7 @@
 const fs=require('fs')
 const src=fs.readFileSync(require('path').join(__dirname,'../../plugin/dsh/client.js'),'utf8')
 const grab=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b);if(i<0||j<0)throw new Error('marker '+a);return src.slice(i,j)}
-const body=grab('    /** Local clock time of a fetch','    return {\n      inject:')
+const body=grab('    function clockOf(','    return {\n      inject:')
 const K=new Function(body+'\nreturn { clockOf, freshnessOf, ageOf };')()
 const t=(k,v)=>({'note.asOf':'GitHub as of {time}','note.asOfStale':'GitHub as of {time} — {age} ago'}[k]||k)
   .replace(/\{(\w+)\}/g,(a,n)=>v&&n in v?String(v[n]):a)

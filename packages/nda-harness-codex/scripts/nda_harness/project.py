@@ -25,8 +25,32 @@ def locked(state):
         yield
 
 
+def _nested_project_root(candidate):
+    """The one immediate child directory that is both a Git repository and
+    carries its own ``.nda-harness`` directory, or None when there is zero or
+    more than one such child. Never recurses past this one level, so a
+    workspace folder containing several checkouts stays unambiguous."""
+    try:
+        children = sorted(
+            entry for entry in candidate.iterdir()
+            if entry.is_dir() and not entry.is_symlink() and not entry.name.startswith('.')
+        )
+    except OSError:
+        return None
+    matches = []
+    for child in children:
+        harness_dir = child / '.nda-harness'
+        if harness_dir.is_symlink() or not harness_dir.is_dir():
+            continue
+        if is_repository(child):
+            matches.append(child)
+    return matches[0] if len(matches) == 1 else None
+
+
 def root_for(path):
-    """Git worktree root, or the directory itself when it is not a repository."""
+    """Git worktree root. When the directory itself is not a repository, its
+    one unambiguous immediate child that is both a Git repository and has its
+    own ``.nda-harness`` directory; otherwise the directory itself."""
     candidate = Path(path).expanduser().resolve()
     if not candidate.is_dir():
         raise Conflict('Open a project directory before configuring NDA Harness.')
@@ -36,9 +60,10 @@ def root_for(path):
         raise Conflict('Git could not be inspected; reconcile the project directory.') from None
     if result.returncode == 0:
         return Path(result.stdout.strip()).resolve()
-    if 'not a git repository' in (result.stderr or '').lower():
-        return candidate
-    raise Conflict('Open a project directory before configuring NDA Harness.')
+    if 'not a git repository' not in (result.stderr or '').lower():
+        raise Conflict('Open a project directory before configuring NDA Harness.')
+    nested = _nested_project_root(candidate)
+    return nested if nested is not None else candidate
 
 
 def is_repository(project):
@@ -170,17 +195,37 @@ def stored_profile(project):
 
 
 _MEMORY_KEYS = {'identity_sha256', 'bank_id', 'remote', 'name', 'system'}
+WORKFLOW_MODES = ('strict', 'autonomous')
+
+
+def _valid_classification(value):
+    from .task_policy import valid_classification
+    try:
+        valid_classification(value)
+    except (TypeError, ValueError):
+        raise Conflict('Project configuration is invalid; reconcile configuration before dependent work.') from None
+    return value
 
 
 def validate_config(config):
     required = {'schema_version', 'test_command'}
     if (not isinstance(config, dict) or not required <= config.keys()
-            or config.keys() - required - {'enabled', 'workflow_mode'}
+            or config.keys() - required - {'enabled', 'workflow_mode', 'target_branch', 'task_classification'}
             or type(config['schema_version']) is not int or config['schema_version'] != 1
             or not _valid_command(config['test_command'])
-            or type(config.get('enabled', True)) is not bool
-            or config.get('workflow_mode', 'strict') not in ('strict', 'fast')):
+            or type(config.get('enabled', True)) is not bool):
         raise Conflict('Project configuration is invalid; reconcile configuration before dependent work.')
+    mode = config.get('workflow_mode', 'strict')
+    if mode == 'fast':
+        raise Conflict('Fast mode was removed. Migrate workflow_mode to strict or autonomous; this helper will not change governance for you.')
+    if mode not in WORKFLOW_MODES:
+        raise Conflict('Project configuration is invalid; reconcile configuration before dependent work.')
+    target = config.get('target_branch')
+    if target is not None and (not isinstance(target, str) or not target or any(c.isspace() for c in target)
+                               or target.startswith('-') or '..' in target):
+        raise Conflict('Project configuration is invalid; reconcile configuration before dependent work.')
+    if 'task_classification' in config:
+        _valid_classification(config['task_classification'])
     return config
 
 
@@ -258,6 +303,9 @@ def effective_config(project):
     project = Path(project).resolve()
     command = None
     enabled = True
+    mode = 'strict'
+    target_branch = None
+    classification = None
     for root in harness_layers(project):
         try:
             config = directory_config(root)
@@ -269,13 +317,24 @@ def effective_config(project):
             command = config['test_command']
             if 'enabled' in config:
                 enabled = config['enabled']
+            if 'workflow_mode' in config:
+                mode = config['workflow_mode']
+            if 'target_branch' in config:
+                target_branch = config['target_branch']
+            if 'task_classification' in config:
+                classification = {**(classification or {}), **config['task_classification']}
             continue
         kind, profile = _layer_profile(root, project)
         if kind == 'legacy':
             command = profile['test_command']
     if command is None:
         return None
-    return {'schema_version': 1, 'test_command': command, 'enabled': enabled}
+    result = {'schema_version': 1, 'test_command': command, 'enabled': enabled, 'workflow_mode': mode}
+    if target_branch is not None:
+        result['target_branch'] = target_branch
+    if classification is not None:
+        result['task_classification'] = classification
+    return result
 
 
 def project_disabled(project):
@@ -366,6 +425,10 @@ def configure(project, package, home, test_command=None, *, skip=False, name=Non
         project_config = {'schema_version': 1, 'test_command': command}
         if existing and 'workflow_mode' in existing:
             project_config['workflow_mode'] = existing['workflow_mode']
+        if existing and 'target_branch' in existing:
+            project_config['target_branch'] = existing['target_branch']
+        if existing and 'task_classification' in existing:
+            project_config['task_classification'] = existing['task_classification']
         if enable:
             project_config['enabled'] = True
         elif existing and 'enabled' in existing:

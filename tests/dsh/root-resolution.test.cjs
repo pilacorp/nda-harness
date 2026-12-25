@@ -3,7 +3,7 @@ const src=fs.readFileSync(path.join(__dirname,'../../plugin/dsh/client.js'),'utf
 
 // Pull resolveRoot plus its helpers into a sandbox with a filesystem-backed fake API.
 const grab=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b);if(i<0||j<0)throw new Error('marker '+a);return src.slice(i,j)}
-const helpers = grab('    function isMissing(code)','    async function mapLimit(') + grab('    function joinPath(','    /* ------------------------------------------------------- markdown render */')
+const helpers = grab('    function isMissing(code)','    async function mapLimit(') + grab('    function joinPath(','    function inline(')
 const fn = grab('        async function resolveRoot(api, sessionId, signal) {','        function openIssue(')
 
 const os=require('os')

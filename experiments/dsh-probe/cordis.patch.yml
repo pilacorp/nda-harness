@@ -1,0 +1,10 @@
+- insert:
+    - id: nda-dsh-probe
+      name: '@local/nda-dsh-probe'
+    - id: nda-dsh-probe-preset
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: nda-probe
+        name: NDA Probe
+        description: Temporary Phase 0 observation preset.
+        plugins: []

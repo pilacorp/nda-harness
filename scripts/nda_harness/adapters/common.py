@@ -17,11 +17,18 @@ Run the installed `{pack / 'scripts/prepare-context'}` helper for all five conte
 Use RTK for supported shell commands; see {pack / 'RTK.md'}.
 Use Context7 for relevant public library documentation. Never send private source or credentials.
 Superpowers stays active for compatible planning, TDD and debugging; preserve its upstream hooks.
-Issue-linked features require an approved spec matching local content before implementation.
-Follow workflow.md: strict mode requires a reviewed merge; authenticated target-branch fast mode
-requires the owner evidence checked by the native plugin's workflow-check.
+Workflow mode is strict (default) or autonomous; fast was removed and requires explicit migration.
+Resolve governance from the committed local target baseline, never from worktree edits. Strict
+features require an authorized issue, independent spec review, human approval and a matching
+merged spec PR before implementation, then a human-reviewed implementation PR. Strict verified
+regressions still require an independently reviewed regression spec before coding and submit
+spec plus fix together for human review. Autonomous starts from the user request and needs no
+GitHub issue, sign-off, spec PR or credentials; specs are local unless explicitly promoted.
+For every task use the shared task state runtime and isolated roles: spec author, fresh
+independent spec reviewer, implementer, fresh independent implementation reviewer. There is no
+self-review and no small-task shortcut. The workflow is constant; artifact length scales.
 Select optional specialists locally from catalog metadata before loading any body. Ask the user only for genuine ambiguity and load only selected entrypoints.
-For fixes restoring established behavior, put Type: bugfix in the GitHub issue body at creation, apply the bug label if available, verify live issue classification at start/resume and mirror it in the local task, then follow workflow.md: reproduce, diagnose, regression test, fix, then sync the related spec in the same change before completion and human review. Add a concise behavior/regression spec if none exists; no separate upfront spec PR is required. New requirements or unresolved intent conflicts use the feature path.
+For fixes restoring established behavior, put Type: bugfix in the GitHub issue body at creation, apply the bug label if available, verify live issue classification at start/resume and mirror it in the local task, then follow workflow.md: independently review the regression spec before coding, reproduce, diagnose, regression test, fix, then sync the related spec and submit one human-reviewed change. New or mixed requirements use the feature path.
 """
     if memory:
         body += f"""

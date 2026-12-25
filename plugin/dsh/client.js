@@ -21,6 +21,11 @@ window.__ModuleLoader__.load({
     const TAB_ID = '@local/nda-harness/issue'
     const TAB_KIND = 'nda-harness-issue'
     const REFRESH_COMMAND = 'nda-harness-refresh'
+    const FULL_SDD_COMMAND = 'nda-harness-full-sdd'
+    const ACCEPT_CONFLICT_COMMAND = 'nda-harness-accept-conflict'
+    const REJECT_CONFLICT_COMMAND = 'nda-harness-reject-conflict'
+    const CAPTURE_REJECT_COMMAND = 'nda-harness-capture-reject'
+    const CAPTURE_MODE_COMMAND = 'nda-harness-capture-mode'
     // Ordered from the going-forward convention to the older locations.
     const SPEC_DIRS = ['docs/sdd', 'specs', 'docs/superpowers/specs']
     const TASK_DIR = '.nda-harness/tasks'
@@ -36,6 +41,9 @@ window.__ModuleLoader__.load({
     const MAX_ROOTS = 24
     const MAX_WATCHES = 8
 
+    /** Stages that mean the work is finished, so its row belongs under Recently done. */
+    const DONE_STAGES = new Set(['completed'])
+
     const ISSUE_URL = /https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/([1-9][0-9]*)/
     const SHA256 = /\b[0-9a-f]{64}\b/
     const DATE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?Z?)?$/
@@ -49,6 +57,36 @@ window.__ModuleLoader__.load({
       'row.reviewers': 'Reviewers',
       'row.labels': 'Labels',
       'row.updated': 'Updated',
+      'row.blocker': 'Blocker',
+      'row.summary': 'Summary',
+      'row.retry': 'Retry',
+      'row.revision': 'Revision',
+      'row.level': 'Level',
+      'row.quota': 'Quota',
+      'row.fallback': 'Fallback',
+      'row.checkouts': 'Checkouts',
+      'level.fullSdd': 'Full SDD',
+      'panel.promoteFullSdd': 'Promote to Full SDD',
+      'panel.promoteReason': 'Reason',
+      'panel.acceptConflict': 'Accept conflict',
+      'panel.rejectConflict': 'Reject conflict',
+      'panel.originalDiff': 'Original diff',
+      'panel.currentDiff': 'Current changes',
+      'panel.proposedMerge': 'Proposed merge',
+      'panel.conflict': 'Conflict',
+      'panel.summary': 'Summary',
+      'panel.retry': 'Retry',
+      'panel.quota': 'Quota',
+      'panel.fallback': 'Fallback',
+      'panel.checkouts': 'Checkouts',
+      'panel.openviking': 'OpenViking',
+      'panel.sources': 'Sources',
+      'panel.capturePreview': 'Capture preview',
+      'panel.captureReject': 'Reject capture',
+      'panel.captureMode': 'Capture mode',
+      'panel.captureReceipt': 'Capture receipt',
+      'panel.skillHub': 'Skill Hub',
+      'note.stale': 'This task changed. Refresh before writing.',
       'state.open': 'Open',
       'state.closed': 'Closed',
       'state.draft': 'Draft',
@@ -59,8 +97,18 @@ window.__ModuleLoader__.load({
       'status.specMerged': 'spec merged',
       'status.implementing': 'implementing',
       'status.done': 'merged',
+      'status.closed': 'closed',
       'stage.specification': 'Specification',
       'stage.implementation': 'Implementation',
+      'stage.intake': 'Intake',
+      'stage.spec_drafting': 'Spec drafting',
+      'stage.spec_review': 'Spec review',
+      'stage.planning': 'Planning',
+      'stage.implementing': 'Implementing',
+      'stage.implementation_review': 'Implementation review',
+      'stage.verifying': 'Verifying',
+      'stage.completed': 'Completed',
+      'stage.blocked': 'Blocked',
       'type.bugfix': 'Bug fix',
       'review.APPROVED': 'approved',
       'review.CHANGES_REQUESTED': 'changes requested',
@@ -75,8 +123,8 @@ window.__ModuleLoader__.load({
       'note.recentlyDone': 'Recently done',
       'note.more': '{count} more',
       'note.fewer': 'Show fewer',
-      'note.noIssues': 'No issues assigned to you in this workspace.',
-      'note.noIssuesHint': 'Assign yourself on GitHub, or check that the right repository is open.',
+      'note.noIssues': 'No local tasks or assigned issues in this workspace.',
+      'note.noIssuesHint': 'Start a local task with NDA Harness, or assign an issue on GitHub.',
       'note.loading': 'Reading issues…',
       'refresh.action': 'Refresh',
       'refresh.busy': 'Refreshing…',
@@ -88,6 +136,11 @@ window.__ModuleLoader__.load({
       'note.asOf': 'GitHub as of {time}',
       'note.asOfStale': 'GitHub as of {time} — {age} ago',
       'note.noCache': 'Waiting for the first GitHub read…',
+      'note.localTasks': 'Local tasks are read from the checkout; GitHub status is not required in autonomous mode.',
+      'note.localRepo': 'Local workspace',
+      'note.specPending': 'No spec has been submitted yet.',
+      'governance.post_spec': 'Waiting for strict spec governance evidence.',
+      'governance.complete': 'Waiting for strict implementation PR verification.',
       'note.openOnGitHub': 'Open on GitHub',
       'note.openPreview': 'Open in file preview',
       'note.specMissing': 'No spec file is linked to this issue yet.',
@@ -96,12 +149,13 @@ window.__ModuleLoader__.load({
       'error.read': 'Could not read this workspace.',
       'error.noViewer': 'The right sidebar is unavailable, so the details cannot open here.',
       'aria.openIssue': 'Open issue #{number} details',
-      'view.title': 'Issues',
-      'view.subtitle': 'Issues assigned to you in this workspace',
+      'aria.openLocal': '{mode}: {title} — {status}',
+      'view.title': 'Tasks',
+      'view.subtitle': 'Local SDD tasks and assigned GitHub issues in this workspace',
       'view.repo': 'Repository',
       'pick.title': 'Pick an issue',
-      'pick.empty': 'No issues assigned to you in this workspace.',
-      'pick.hint': 'This issue is no longer listed. Pick another, or use the Issues tab.',
+      'pick.empty': 'No local tasks or assigned issues in this workspace.',
+      'pick.hint': 'This item is no longer listed. Pick another, or use the Tasks tab.',
     }
     const vi = {
       'section.title': 'NDA Harness',
@@ -112,6 +166,36 @@ window.__ModuleLoader__.load({
       'row.reviewers': 'Người review',
       'row.labels': 'Nhãn',
       'row.updated': 'Cập nhật',
+      'row.blocker': 'Điểm chặn',
+      'row.summary': 'Tóm tắt',
+      'row.retry': 'Thử lại',
+      'row.revision': 'Phiên bản',
+      'row.level': 'Mức',
+      'row.quota': 'Hạn mức',
+      'row.fallback': 'Dự phòng',
+      'row.checkouts': 'Checkout còn giữ',
+      'level.fullSdd': 'Full SDD',
+      'panel.promoteFullSdd': 'Nâng lên Full SDD',
+      'panel.promoteReason': 'Lý do',
+      'panel.acceptConflict': 'Chấp nhận xung đột',
+      'panel.rejectConflict': 'Từ chối xung đột',
+      'panel.originalDiff': 'Diff gốc',
+      'panel.currentDiff': 'Thay đổi hiện tại',
+      'panel.proposedMerge': 'Bản merge đề xuất',
+      'panel.conflict': 'Xung đột',
+      'panel.summary': 'Tóm tắt',
+      'panel.retry': 'Thử lại',
+      'panel.quota': 'Hạn mức',
+      'panel.fallback': 'Dự phòng',
+      'panel.checkouts': 'Checkout còn giữ',
+      'panel.openviking': 'OpenViking',
+      'panel.sources': 'Nguồn',
+      'panel.capturePreview': 'Xem trước nội dung lưu',
+      'panel.captureReject': 'Từ chối lưu',
+      'panel.captureMode': 'Chế độ ghi',
+      'panel.captureReceipt': 'Biên nhận capture',
+      'panel.skillHub': 'Skill Hub',
+      'note.stale': 'Tác vụ này đã đổi. Hãy làm mới trước khi ghi.',
       'state.open': 'Đang mở',
       'state.closed': 'Đã đóng',
       'state.draft': 'Bản nháp',
@@ -122,8 +206,18 @@ window.__ModuleLoader__.load({
       'status.specMerged': 'đã merge đặc tả',
       'status.implementing': 'đang triển khai',
       'status.done': 'đã merge',
+      'status.closed': 'đã đóng',
       'stage.specification': 'Đặc tả',
       'stage.implementation': 'Triển khai',
+      'stage.intake': 'Tiếp nhận',
+      'stage.spec_drafting': 'Soạn đặc tả',
+      'stage.spec_review': 'Review đặc tả',
+      'stage.planning': 'Lập kế hoạch',
+      'stage.implementing': 'Triển khai',
+      'stage.implementation_review': 'Review triển khai',
+      'stage.verifying': 'Kiểm chứng',
+      'stage.completed': 'Hoàn tất',
+      'stage.blocked': 'Đang chặn',
       'type.bugfix': 'Sửa lỗi',
       'review.APPROVED': 'đã duyệt',
       'review.CHANGES_REQUESTED': 'yêu cầu sửa',
@@ -138,8 +232,8 @@ window.__ModuleLoader__.load({
       'note.recentlyDone': 'Vừa hoàn thành',
       'note.more': '{count} mục nữa',
       'note.fewer': 'Thu gọn',
-      'note.noIssues': 'Không có issue nào được giao cho bạn trong workspace này.',
-      'note.noIssuesHint': 'Hãy tự gán issue trên GitHub, hoặc kiểm tra xem đã mở đúng kho mã chưa.',
+      'note.noIssues': 'Không có tác vụ cục bộ hoặc issue được giao trong workspace này.',
+      'note.noIssuesHint': 'Bắt đầu tác vụ cục bộ bằng NDA Harness hoặc tự gán issue trên GitHub.',
       'note.loading': 'Đang đọc issue…',
       'refresh.action': 'Làm mới',
       'refresh.busy': 'Đang làm mới…',
@@ -151,6 +245,11 @@ window.__ModuleLoader__.load({
       'note.asOf': 'GitHub lúc {time}',
       'note.asOfStale': 'GitHub lúc {time} — {age} trước',
       'note.noCache': 'Đang chờ lần đọc GitHub đầu tiên…',
+      'note.localTasks': 'Tác vụ cục bộ được đọc từ checkout; chế độ autonomous không cần trạng thái GitHub.',
+      'note.localRepo': 'Workspace cục bộ',
+      'note.specPending': 'Chưa có đặc tả nào được gửi.',
+      'governance.post_spec': 'Đang chờ bằng chứng quản trị đặc tả strict.',
+      'governance.complete': 'Đang chờ xác minh PR triển khai strict.',
       'note.openOnGitHub': 'Mở trên GitHub',
       'note.openPreview': 'Mở trong trình xem tệp',
       'note.specMissing': 'Issue này chưa liên kết tệp đặc tả nào.',
@@ -159,12 +258,13 @@ window.__ModuleLoader__.load({
       'error.read': 'Không đọc được workspace này.',
       'error.noViewer': 'Thanh bên phải không khả dụng nên không mở được chi tiết tại đây.',
       'aria.openIssue': 'Mở chi tiết issue #{number}',
-      'view.title': 'Issue',
-      'view.subtitle': 'Các issue được giao cho bạn trong workspace này',
+      'aria.openLocal': '{mode}: {title} — {status}',
+      'view.title': 'Tác vụ',
+      'view.subtitle': 'Tác vụ SDD cục bộ và issue GitHub được giao trong workspace này',
       'view.repo': 'Kho mã',
-      'pick.title': 'Chọn một issue',
-      'pick.empty': 'Không có issue nào được giao cho bạn trong workspace này.',
-      'pick.hint': 'Issue này không còn trong danh sách. Chọn issue khác hoặc dùng thẻ Issue.',
+      'pick.title': 'Chọn một tác vụ',
+      'pick.empty': 'Không có tác vụ cục bộ hoặc issue được giao trong workspace này.',
+      'pick.hint': 'Mục này không còn trong danh sách. Chọn mục khác hoặc dùng thẻ Tác vụ.',
     }
 
     const CSS = [
@@ -430,10 +530,109 @@ window.__ModuleLoader__.load({
         repo: match ? match[1].toLowerCase() : null,
         number: match ? Number(match[2]) : null,
         type: type === 'bugfix' ? 'bugfix' : type === 'feature' ? 'feature' : '',
-        stage: stage === 'implementation' || stage === 'specification' ? stage : '',
+        // Keep any usable stage token, including names this build does not
+        // know yet. Allowing only the legacy pair silently erased the stage of
+        // every current record, so the row showed no stage at all and the
+        // status fell through to "no spec".
+        stage: usable(stage) && /^[a-z][a-z0-9_]{0,40}$/.test(stage) ? stage : '',
         spec,
         next: usable(next) ? next : '',
       }
+    }
+
+    function parseLocalTask(path, text, prefix, runs, scheduler, integration) {
+      let state
+      try {
+        state = JSON.parse(text)
+      } catch {
+        return null
+      }
+      if (!state || (state.schema_version !== 1 && state.schema_version !== 2) || typeof state.task_id !== 'string') return null
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(state.task_id)) return null
+      const identifier = prefix ? prefix + '/' + state.task_id : state.task_id
+      const hasSpec = typeof state.spec_digest === 'string' && state.spec_digest.length > 0
+      const issue = ISSUE_URL.exec(typeof state.issue_url === 'string' ? state.issue_url : '')
+      const view = taskView(prefix, state.task_id, state, runs, scheduler)
+      return {
+        path,
+        file: state.task_id,
+        root: prefix,
+        local: true,
+        localKey: 'local:' + identifier,
+        id: state.task_id,
+        repo: issue ? issue[1].toLowerCase() : '',
+        number: issue ? Number(issue[2]) : null,
+        url: issue ? state.issue_url : '',
+        title: typeof state.intent_title === 'string' && state.intent_title ? state.intent_title : state.task_id,
+        mode: state.workflow_mode === 'autonomous' ? 'autonomous' : 'strict',
+        type: state.task_type === 'bugfix' ? 'bugfix' : 'feature',
+        stage: typeof state.stage === 'string' ? state.stage : '',
+        revision: view.revision,
+        level: view.level,
+        reasons: view.reasons,
+        assignments: view.assignments,
+        blockers: view.blockers,
+        summary: view.summary,
+        retry: view.retry,
+        retryStatus: view.retryStatus,
+        quota: view.quota,
+        fallback: view.fallback,
+        checkouts: view.checkouts,
+        integration: integration && typeof integration === 'object' ? integration : null,
+        blocker: typeof state.blocker_reason === 'string' ? state.blocker_reason : '',
+        updatedAt: Number.isFinite(state.updated_at) ? new Date(state.updated_at * 1000).toISOString() : '',
+        spec: hasSpec ? joinPath(prefix, TASK_DIR + '/' + state.task_id + '/spec.md') : '',
+        next: typeof state.pending_governance === 'string' ? state.pending_governance : '',
+      }
+    }
+
+    function normalizeLevel(value) {
+      return value === 'L0' ? 'L0' : 'L2'
+    }
+
+    function taskView(root, taskId, state, runs, scheduler) {
+      const source = state && typeof state === 'object' ? state : {}
+      const stored = source.level
+      const reasons = []
+      if (stored == null || stored === '' || stored === 'L1' || stored !== normalizeLevel(stored)) {
+        reasons.push('full_sdd')
+      }
+      if (stored === 'L1') reasons.push('l1_disabled')
+      const assignments = []
+      if (source.orchestrator) assignments.push({ role: 'orchestrator', actor: source.orchestrator })
+      if (source.spec_author) assignments.push({ role: 'spec-author', actor: source.spec_author })
+      if (source.implementer) assignments.push({ role: 'implementer', actor: source.implementer })
+      for (const actor of source.spec_reviewers || []) assignments.push({ role: 'spec-reviewer', actor })
+      for (const actor of source.implementation_reviewers || []) {
+        assignments.push({ role: 'implementation-reviewer', actor })
+      }
+      const blockers = typeof source.blocker_reason === 'string' && source.blocker_reason
+        ? [source.blocker_reason] : []
+      const records = Array.isArray(runs && runs.records) ? runs.records : []
+      const retry = records.reduce((max, record) => Math.max(max, Number(record && record.retry) || 0), Number(source.retry) || 0)
+      const summary = typeof source.intent_title === 'string' && source.intent_title
+        ? source.intent_title
+        : (typeof source.summary === 'string' ? source.summary : (taskId || source.task_id || ''))
+      return {
+        root: root || '',
+        taskId: taskId || source.task_id || '',
+        revision: Number.isInteger(source.revision) ? source.revision : 0,
+        level: normalizeLevel(stored),
+        reasons,
+        stage: typeof source.stage === 'string' ? source.stage : '',
+        assignments,
+        blockers,
+        summary,
+        retry,
+        retryStatus: retry > 0 ? 'retrying' : 'idle',
+        quota: scheduler && scheduler.quota ? scheduler.quota : { usedBytes: 0, remainingBytes: 0, budgetBytes: 0 },
+        fallback: scheduler && scheduler.fallback ? scheduler.fallback : { mode: 'sequential', reason: 'parallel_write_locked' },
+        checkouts: scheduler && Array.isArray(scheduler.checkouts) ? scheduler.checkouts : [],
+      }
+    }
+
+    function staleWrite(view, expectedRevision) {
+      return !view || expectedRevision !== view.revision
     }
 
     function issueKey(repo, number) {
@@ -688,10 +887,22 @@ window.__ModuleLoader__.load({
     async function scanWorkspace(api, sessionId, signal) {
       const specs = []
       const tasks = []
+      const localTasks = []
       const known = []
       const candidates = []
       const taskFiles = []
+      const localFiles = []
+      const schedulerByRoot = {}
+      const integrationByRoot = {}
       for (const root of await roots(api, sessionId, signal)) {
+        const schedulerPage = await readPage(api, sessionId, joinPath(root.prefix, '.nda-harness/scheduler.json'), signal, 200)
+        if (schedulerPage && schedulerPage.ok && schedulerPage.text) {
+          try { schedulerByRoot[root.prefix] = JSON.parse(schedulerPage.text) } catch { schedulerByRoot[root.prefix] = null }
+        }
+        const integrationPage = await readPage(api, sessionId, joinPath(root.prefix, '.nda-harness/integration/state.json'), signal, 400)
+        if (integrationPage && integrationPage.ok && integrationPage.text) {
+          try { integrationByRoot[root.prefix] = JSON.parse(integrationPage.text) } catch { integrationByRoot[root.prefix] = null }
+        }
         for (const dir of SPEC_DIRS) {
           if (candidates.length >= MAX_SPECS) break
           const dirPath = joinPath(root.prefix, dir)
@@ -711,6 +922,10 @@ window.__ModuleLoader__.load({
         for (const entry of listed.entries) {
           if (entry.type === 'file' && /\.md$/i.test(entry.name)) {
             taskFiles.push({ path: taskDir + '/' + entry.name, prefix: root.prefix })
+          } else if (entry.type === 'directory' && !entry.name.startsWith('.')) {
+            const taskPath = taskDir + '/' + entry.name
+            known.push(taskPath)
+            localFiles.push({ path: taskPath + '/state.json', prefix: root.prefix, runsPath: taskPath + '/assignment-runs.json' })
           }
         }
       }
@@ -720,6 +935,23 @@ window.__ModuleLoader__.load({
         readPage(api, sessionId, item.path, signal, HEADER_LINES),
       )
       if (signal.aborted) return { specs, tasks, known }
+      const localPages = await mapLimit(localFiles, READ_CONCURRENCY, item =>
+        readPage(api, sessionId, item.path, signal, 400),
+      )
+      const runPages = await mapLimit(localFiles, READ_CONCURRENCY, item =>
+        item.runsPath ? readPage(api, sessionId, item.runsPath, signal, 200) : Promise.resolve(null),
+      )
+      localFiles.forEach((item, index) => {
+        const page = localPages[index]
+        if (!page || !page.ok) return
+        let runs = null
+        const runPage = runPages[index]
+        if (runPage && runPage.ok && runPage.text) {
+          try { runs = JSON.parse(runPage.text) } catch { runs = null }
+        }
+        const task = parseLocalTask(item.path, page.text, item.prefix, runs, schedulerByRoot[item.prefix], integrationByRoot[item.prefix])
+        if (task) localTasks.push(task)
+      })
       wanted.forEach((item, index) => {
         const page = pages[index]
         if (page && page.ok) specs.push({ ...parseSpec(item.path, page.text), root: item.root })
@@ -736,7 +968,7 @@ window.__ModuleLoader__.load({
         if (task) tasks.push(task)
       })
 
-      return { specs, tasks, known }
+      return { specs, tasks, localTasks, known }
     }
 
     /** The absolute cache path for a workspace root, or '' when unknown. */
@@ -873,7 +1105,7 @@ window.__ModuleLoader__.load({
     /* --------------------------------------------------------------- shapes */
 
     /** One issue row: the live issue when known, else the spec that names it. */
-    function buildRows(cache, specs, tasks) {
+    function buildRows(cache, specs, tasks, localTasks = []) {
       const byKey = new Map()
       const add = row => {
         const existing = byKey.get(row.key)
@@ -915,6 +1147,33 @@ window.__ModuleLoader__.load({
         const existing = byKey.get(key)
         if (existing) existing.task = task
       }
+      for (const local of localTasks) {
+        const key = issueKey(local.repo, local.number) || local.localKey
+        const existing = byKey.get(key)
+        const localTask = { ...local, spec: local.spec }
+        if (existing) {
+          existing.localTask = localTask
+          existing.task = existing.task || localTask
+          existing.url = existing.url || local.url
+          if (!existing.spec && local.spec) {
+            existing.spec = { path: local.spec, file: 'spec.md', root: local.root, title: local.id }
+          }
+          continue
+        }
+        byKey.set(key, {
+          key,
+          local: !local.number,
+          title: local.title,
+          repo: local.repo || local.root || '',
+          number: local.number,
+          url: local.url,
+          state: local.stage === 'completed' ? 'CLOSED' : 'OPEN',
+          labels: [],
+          spec: local.spec ? { path: local.spec, file: 'spec.md', root: local.root, title: local.id } : null,
+          task: localTask,
+          localTask,
+        })
+      }
       // Attach a spec to each row even when the row came from the cache only.
       for (const row of byKey.values()) {
         if (!row.spec) {
@@ -929,8 +1188,29 @@ window.__ModuleLoader__.load({
 
     /** The one-word status a row shows, derived from the spec and its PRs. */
     function statusOf(row, t) {
+      if (row.localTask && !row.specPr && !row.implementationPr) {
+        const stage = row.localTask ? row.localTask.stage : ''
+        // A local task's stage IS its status, so a record whose stage this
+        // build does not know still reads as that stage rather than as the
+        // untranslated `stage.<name>` key the translator falls back to.
+        return {
+          text: stageLabel(stage, t) || t('status.noSpec'),
+          tone: stage === 'blocked' ? 'attention' : DONE_STAGES.has(stage) ? 'idle' : 'open',
+          shape: DONE_STAGES.has(stage) ? 'done' : stage === 'blocked' ? 'attention'
+            : stage === 'spec_review' || stage === 'implementation_review' ? 'review' : 'active',
+        }
+      }
       const spec = row.specPr
       const impl = row.implementationPr
+      // A closed issue is finished, whatever its pull requests say. The PR
+      // states below describe work in flight, so reading them first reported a
+      // closed issue as still in progress: #60 is closed with a merged spec PR
+      // and no implementation PR, which fell through to 'spec merged'. An
+      // issue can also be closed without ever having an implementation PR,
+      // so its own state is the authority once it is CLOSED.
+      if (row.state === 'CLOSED') {
+        return { text: t('status.closed'), tone: 'idle', shape: 'done' }
+      }
       if (impl && impl.state === 'MERGED') return { text: t('status.done'), tone: 'idle', shape: 'done' }
       if (impl && impl.state === 'OPEN') {
         if (impl.checks === 'FAILURE' || impl.checks === 'ERROR') {
@@ -955,6 +1235,36 @@ window.__ModuleLoader__.load({
       }
       if (row.spec) return { text: t('status.specDraft'), tone: 'open', shape: 'draft' }
       return { text: t('status.noSpec'), tone: 'attention', shape: 'attention' }
+    }
+
+    /**
+     * A stage's own words. `t` falls back to the key it was given, so asking it
+     * for an unknown stage printed `stage.triage` — and for a record with no
+     * stage, the bare `stage.` — straight into the row. A stage this build does
+     * not know is shown as its own readable text instead.
+     */
+    function stageLabel(stage, t) {
+      if (!stage) return ''
+      const label = t('stage.' + stage)
+      if (label && label !== 'stage.' + stage) return label
+      return stage.replace(/_/g, ' ').replace(/^./, first => first.toUpperCase())
+    }
+
+    function badgeOf(row) {
+      if (row.number != null) return '#' + row.number
+      return row.localTask ? row.localTask.mode : 'local'
+    }
+
+    function rowAria(row, t, status) {
+      const title = row.title || row.key
+      if (row.number != null) {
+        return t('aria.openIssue', { number: row.number }) + ' — ' + title + ' — ' + status.text
+      }
+      return t('aria.openLocal', {
+        mode: row.localTask ? row.localTask.mode : 'local',
+        title,
+        status: status.text,
+      })
     }
 
     /** Local clock time of a fetch, as the reader's own locale spells it. */
@@ -1143,6 +1453,32 @@ window.__ModuleLoader__.load({
           return null
         }
 
+        /**
+         * The session command bus, the page's only route to the Host half.
+         *
+         * A Remote namespace is a service of its own, named `remote.commands`,
+         * and Cordis refuses `remote.commands` through the `remote` proxy to a
+         * plugin that does not inject that exact name — the read throws
+         * `cannot get property "remote.commands" without inject` rather than
+         * returning undefined. `ctx.get` is the unchecked read, so it is tried
+         * first and the proxy walk only serves a composition that injected the
+         * namespace. Reading it per call, never at apply time, lets a Host
+         * reconnect remount the namespace without leaving a dead reference.
+         */
+        function commandBus() {
+          const scoped = ctx.get('remote.commands')
+          if (scoped && typeof scoped.execute === 'function') return scoped
+          try {
+            const remote = ctx.get('remote')
+            if (remote && remote.commands && typeof remote.commands.execute === 'function') {
+              return remote.commands
+            }
+          } catch (error) {
+            /* not injected in this composition: the unchecked read above decides */
+          }
+          return null
+        }
+
         /** One scan per Session, shared by the panel and every detail tab. */
         const scans = new Map()
         function useWorkspace(sessionId, tick) {
@@ -1242,7 +1578,7 @@ window.__ModuleLoader__.load({
           try {
             sidebar.openContent(
               TAB_KIND,
-              { repo: row.repo, number: row.number, sessionId },
+              { repo: row.repo, number: row.number, sessionId, key: row.key },
               { key: row.key },
             )
             return true
@@ -1256,7 +1592,7 @@ window.__ModuleLoader__.load({
 
         function SddSection(props) {
           const { sessionId, dismissOverlay } = props
-          const [tick] = React.useState(0)
+          const [tick, setTick] = React.useState(0)
           const [expanded, setExpanded] = React.useState(false)
           const [failure, setFailure] = React.useState(null)
           const state = useWorkspace(sessionId, tick)
@@ -1267,7 +1603,7 @@ window.__ModuleLoader__.load({
           const specs = state.specs || []
           const tasks = state.tasks || []
           const cache = state.cache && state.cache.status === 'ready' ? state.cache.data : null
-          const rows = buildRows(cache, specs, tasks)
+          const rows = buildRows(cache, specs, tasks, state.localTasks || [])
 
           if (state.status === 'failed') {
             return h(
@@ -1287,14 +1623,15 @@ window.__ModuleLoader__.load({
 
           const issueRow = row => {
             const status = statusOf(row, t)
+            const badge = badgeOf(row)
             return h(
               'button',
               {
                 key: row.key,
                 type: 'button',
                 className: 'nda-harness-row',
-                title: '#' + row.number + ' ' + (row.title || ''),
-                'aria-label': t('aria.openIssue', { number: row.number }),
+                title: badge + ' ' + (row.title || ''),
+                'aria-label': rowAria(row, t, status),
                 onClick: () => {
                   if (openIssue(sessionId, row, setFailure) && typeof dismissOverlay === 'function') {
                     dismissOverlay()
@@ -1302,7 +1639,7 @@ window.__ModuleLoader__.load({
                 },
               },
               h(StatusGlyph, { shape: status.shape, tone: status.tone }),
-              h('span', { className: 'nda-harness-num' }, '#' + row.number),
+              h('span', { className: 'nda-harness-num' }, badge),
               h('span', { className: 'nda-harness-value' }, row.title || row.key),
               h('span', { className: 'nda-harness-status' }, status.text),
             )
@@ -1335,17 +1672,35 @@ window.__ModuleLoader__.load({
 
           // One honest line about where the live data stands.
           const cacheState = state.cache ? state.cache.status : 'none'
-          if (cacheState !== 'ready') {
-            items.push(
-              h(
-                'div',
-                { key: 'cache', className: 'nda-harness-note' },
-                cacheState === 'none' ? t('note.noCache') : t('note.localOnly', { command: 'gh auth login' }),
-              ),
-            )
+          const localOnlyCache = !!cache && Array.isArray(cache.repos) && cache.repos.length > 0
+            && !cache.repos.some(repo => repo.workflowMode !== 'autonomous')
+          if (cacheState !== 'ready' || localOnlyCache) {
+            if (!rows.some(row => row.local)) {
+              items.push(
+                h(
+                  'div',
+                  { key: 'cache', className: 'nda-harness-note' },
+                  cacheState === 'none' ? t('note.noCache') : t('note.localOnly', { command: 'gh auth login' }),
+                ),
+              )
+            } else {
+              items.push(h('div', { key: 'cache', className: 'nda-harness-note' }, t('note.localTasks')))
+            }
+            if (cache && cache.failures && cache.failures.length) {
+              items.push(
+                h(
+                  'div',
+                  { key: 'fail', className: 'nda-harness-note nda-harness-warn' },
+                  t('note.failures', { repos: cache.failures.map(f => f.repo).join(', ') }),
+                ),
+              )
+            }
           } else {
             // Always state when GitHub was read: "is this current?" must be
             // answerable at a glance, not only once the data is badly stale.
+            if (rows.some(row => row.local)) {
+              items.push(h('div', { key: 'local-note', className: 'nda-harness-note' }, t('note.localTasks')))
+            }
             const freshness = freshnessOf(cache.fetchedAt, t)
             if (freshness) items.push(h('div', { key: 'age', className: 'nda-harness-note' }, freshness))
             if (cache.failures && cache.failures.length) {
@@ -1362,6 +1717,70 @@ window.__ModuleLoader__.load({
             items.push(h('div', { key: 'failure', className: 'nda-harness-note nda-harness-error' }, failure))
           }
 
+          const ov = cache && cache.openviking ? cache.openviking : { connection: 'missing_key', sourceCount: 0, sources: [] }
+          items.push(h('div', { key: 'openviking', className: 'nda-harness-note' },
+            t('panel.openviking') + ': ' + String(ov.connection || 'off') +
+            (ov.reason ? ' (' + ov.reason + ')' : '')))
+          items.push(h('div', { key: 'openviking-sources', className: 'nda-harness-note' },
+            t('panel.sources') + ': ' + String(ov.sourceCount || 0) +
+            (Array.isArray(ov.sources) && ov.sources.length ? ' ' + ov.sources.join(', ') : '')))
+          items.push(h('div', { key: 'openviking-preview', className: 'nda-harness-note' },
+            t('panel.capturePreview') + ': ' + String(ov.preview || '')))
+          items.push(h('button', {
+            key: 'openviking-reject',
+            type: 'button',
+            className: 'nda-harness-action',
+            onClick: async () => {
+              const bus = commandBus()
+              if (!bus) return
+              await bus.execute(sessionId, '/' + CAPTURE_REJECT_COMMAND, [
+                String((ov.candidate && ov.candidate.summary) || ov.preview || ''),
+                String((ov.candidate && ov.candidate.user) || ov.captureUser || ''),
+                String((ov.candidate && ov.candidate.project) || ov.captureProject || ''),
+                String((ov.candidate && ov.candidate.peer) || ov.captureProject || ''),
+                String((ov.candidate && ov.candidate.task) || ''),
+                String((ov.candidate && ov.candidate.revision) || ''),
+              ])
+              setTick(value => value + 1)
+            },
+          }, t('panel.captureReject')))
+          items.push(h('div', { key: 'openviking-capture-mode', className: 'nda-harness-note' },
+            t('panel.captureMode') + ': ' + String(ov.captureMode || ov.capture || 'off')))
+          items.push(h('button', {
+            key: 'openviking-capture-mode-off',
+            type: 'button',
+            className: 'nda-harness-action',
+            onClick: async () => {
+              const bus = commandBus()
+              if (!bus) return
+              await bus.execute(sessionId, '/' + CAPTURE_MODE_COMMAND, [
+                String(ov.captureUser || ''),
+                String(ov.captureProject || ''),
+                'off',
+              ])
+              setTick(value => value + 1)
+            },
+          }, t('panel.captureMode') + ': off'))
+          items.push(h('button', {
+            key: 'openviking-capture-mode-explicit',
+            type: 'button',
+            className: 'nda-harness-action',
+            onClick: async () => {
+              const bus = commandBus()
+              if (!bus) return
+              await bus.execute(sessionId, '/' + CAPTURE_MODE_COMMAND, [
+                String(ov.captureUser || ''),
+                String(ov.captureProject || ''),
+                'explicit',
+              ])
+              setTick(value => value + 1)
+            },
+          }, t('panel.captureMode') + ': explicit'))
+          items.push(h('div', { key: 'openviking-receipt', className: 'nda-harness-note' },
+            t('panel.captureReceipt') + ': ' + String(ov.receipt || '')))
+          items.push(h('div', { key: 'openviking-skill-hub', className: 'nda-harness-note' },
+            t('panel.skillHub') + ': ' + String(ov.skillHub || 'off')))
+
           return h('div', { className: 'nda-harness' }, style, ...items)
         }
 
@@ -1372,20 +1791,23 @@ window.__ModuleLoader__.load({
           const { tab } = useTabInfo()
           const params = (tab && tab.navigation && tab.navigation.params) || {}
           const sessionId = params.sessionId || props.sessionId
-          const [tick] = React.useState(0)
+          const [tick, setTick] = React.useState(0)
           const [specText, setSpecText] = React.useState(null)
+          const [promoteReason, setPromoteReason] = React.useState('')
+          const [conflictFailure, setConflictFailure] = React.useState(null)
+          const [promoteFailure, setPromoteFailure] = React.useState(null)
           const state = useWorkspace(sessionId, tick)
           const style = React.useMemo(() => h('style', null, CSS), [])
 
           const cache = state.cache && state.cache.status === 'ready' ? state.cache.data : null
           const rows = React.useMemo(
-            () => buildRows(cache, state.specs || [], state.tasks || []),
-            [cache, state.specs, state.tasks],
+            () => buildRows(cache, state.specs || [], state.tasks || [], state.localTasks || []),
+            [cache, state.specs, state.tasks, state.localTasks],
           )
           // The sidebar guide opens this tab with no subject, so a tab without a
           // chosen issue lists them instead of reporting nothing.
           const [picked, setPicked] = React.useState(null)
-          const key = picked || issueKey(params.repo, params.number)
+          const key = picked || params.key || issueKey(params.repo, params.number)
           const row = rows.find(item => item.key === key) || null
           const specPath = row && row.spec ? row.spec.path : row && row.task ? row.task.spec : ''
 
@@ -1433,12 +1855,13 @@ window.__ModuleLoader__.load({
                       key: item.key,
                       type: 'button',
                       className: 'nda-harness-pick-row',
-                      title: '#' + item.number + ' ' + (item.title || ''),
+                      title: badgeOf(item) + ' ' + (item.title || ''),
+                      'aria-label': rowAria(item, t, status),
                       'aria-label': t('aria.openIssue', { number: item.number }),
                       onClick: () => setPicked(item.key),
                     },
                     h(StatusGlyph, { shape: status.shape, tone: status.tone }),
-                    h('span', { className: 'nda-harness-num' }, '#' + item.number),
+                    h('span', { className: 'nda-harness-num' }, badgeOf(item)),
                     h('span', { className: 'nda-harness-value' }, item.title || item.key),
                     h('span', { className: 'nda-harness-status' }, status.text),
                   )
@@ -1458,14 +1881,16 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'nda-harness-meta' },
-                h('span', { className: 'nda-harness-num' }, '#' + row.number),
-                h('span', null, row.repo),
-                h(
+                h('span', { className: 'nda-harness-num' }, badgeOf(row)),
+                h('span', null, row.repo || t('note.localRepo')),
+                row.local ? null : (row.repo ? h(
                   'span',
                   { className: 'nda-harness-chip' },
                   row.state === 'CLOSED' ? t('state.closed') : t('state.open'),
-                ),
-                h('span', { className: 'nda-harness-chip' }, status.text),
+                ) : null),
+                !(row.state === 'CLOSED' && status.text === t('status.closed'))
+                  ? h('span', { className: 'nda-harness-chip' }, status.text)
+                  : null,
                 ...(row.labels || []).map(label =>
                   h('span', { key: label, className: 'nda-harness-chip' }, label),
                 ),
@@ -1608,7 +2033,7 @@ window.__ModuleLoader__.load({
                   h(
                     'span',
                     { className: 'nda-harness-line-value' },
-                    row.task.stage ? t('stage.' + row.task.stage) : '—',
+                    stageLabel(row.task.stage, t) || '—',
                     row.task.type === 'bugfix'
                       ? h('span', { className: 'nda-harness-chip nda-harness-chip-warn' }, ' ' + t('type.bugfix'))
                       : null,
@@ -1619,7 +2044,206 @@ window.__ModuleLoader__.load({
                       'div',
                       { className: 'nda-harness-line' },
                       h('span', { className: 'nda-harness-line-key' }, 'Next'),
-                      h('span', { className: 'nda-harness-line-value' }, row.task.next),
+                      h('span', { className: 'nda-harness-line-value' },
+                        row.localTask
+                          ? (t('governance.' + row.task.next) || row.task.next)
+                          : row.task.next),
+                    )
+                  : null,
+                row.localTask && row.localTask.summary
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('span', { className: 'nda-harness-line-key' }, t('row.summary')),
+                      h('span', { className: 'nda-harness-line-value' }, row.localTask.summary),
+                    )
+                  : null,
+                row.localTask && Number.isInteger(row.localTask.revision)
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('span', { className: 'nda-harness-line-key' }, t('row.revision')),
+                      h('span', { className: 'nda-harness-line-value' }, String(row.localTask.revision)),
+                    )
+                  : null,
+                row.localTask
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('span', { className: 'nda-harness-line-key' }, t('row.retry')),
+                      h('span', { className: 'nda-harness-line-value' },
+                        String(row.localTask.retryStatus || 'idle') +
+                        (Number.isInteger(row.localTask.retry) ? ' (' + row.localTask.retry + ')' : '')),
+                    )
+                  : null,
+                row.localTask
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('span', { className: 'nda-harness-line-key' }, t('row.level')),
+                      h('span', { className: 'nda-harness-line-value' },
+                        row.localTask.level === 'L0' ? 'L0' : t('level.fullSdd')),
+                    )
+                  : null,
+                row.localTask
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('span', { className: 'nda-harness-line-key' }, t('row.quota')),
+                      h('span', { className: 'nda-harness-line-value' },
+                        String((row.localTask.quota && row.localTask.quota.usedBytes) || 0) +
+                        ' / ' +
+                        String((row.localTask.quota && row.localTask.quota.budgetBytes) || 0)),
+                    )
+                  : null,
+                row.localTask
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('span', { className: 'nda-harness-line-key' }, t('row.fallback')),
+                      h('span', { className: 'nda-harness-line-value' },
+                        String((row.localTask.fallback && row.localTask.fallback.mode) || 'sequential') +
+                        (row.localTask.fallback && row.localTask.fallback.reason
+                          ? ' (' + row.localTask.fallback.reason + ')'
+                          : '')),
+                    )
+                  : null,
+                row.localTask
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('span', { className: 'nda-harness-line-key' }, t('row.checkouts')),
+                      h('span', { className: 'nda-harness-line-value' },
+                        String(Array.isArray(row.localTask.checkouts) ? row.localTask.checkouts.length : 0)),
+                    )
+                  : null,
+                row.localTask
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('input', {
+                        type: 'text',
+                        value: promoteReason,
+                        placeholder: t('panel.promoteReason'),
+                        'aria-label': t('panel.promoteReason'),
+                        onChange: event => setPromoteReason(event.target.value),
+                      }),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'nda-harness-refresh',
+                          onClick: async () => {
+                            const bus = commandBus()
+                            if (!bus) {
+                              setPromoteFailure(t('refresh.unavailable'))
+                              return
+                            }
+                            const reason = String(promoteReason || '').trim()
+                            if (!reason) {
+                              setPromoteFailure(t('panel.promoteReason'))
+                              return
+                            }
+                            const result = await bus.execute(sessionId, '/' + FULL_SDD_COMMAND, [
+                              row.localTask.id || row.localTask.file,
+                              String(row.localTask.revision),
+                              reason,
+                            ])
+                            if (!result || !result.ok || (result.value && result.value.result
+                                && result.value.result.kind === 'error')) {
+                              setPromoteFailure((result && result.value && result.value.result
+                                && result.value.result.text) || t('refresh.failed', { reason: 'promote' }))
+                              return
+                            }
+                            setPromoteFailure(null)
+                            setTick(value => value + 1)
+                          },
+                        },
+                        t('panel.promoteFullSdd'),
+                      ),
+                    )
+                  : null,
+                promoteFailure
+                  ? h('div', { className: 'nda-harness-note nda-harness-error' }, promoteFailure)
+                  : null,
+                row.localTask && row.localTask.integration && row.localTask.integration.requires_accept
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('span', { className: 'nda-harness-line-key' }, t('panel.conflict')),
+                      h('span', { className: 'nda-harness-line-value' },
+                        String(row.localTask.integration.revision) + ' ' + String(row.localTask.integration.proposal_digest || '')),
+                      h('pre', { className: 'nda-harness-diff' },
+                        t('panel.originalDiff') + '\n' + String(row.localTask.integration.original_diff || '')),
+                      h('pre', { className: 'nda-harness-diff' },
+                        t('panel.currentDiff') + '\n' + String(row.localTask.integration.current_diff || '')),
+                      h('pre', { className: 'nda-harness-diff' },
+                        t('panel.proposedMerge') + '\n' + String(row.localTask.integration.proposed_merge || row.localTask.integration.proposed_diff || '')),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'nda-harness-refresh',
+                          onClick: async () => {
+                            const bus = commandBus()
+                            if (!bus) {
+                              setConflictFailure(t('refresh.unavailable'))
+                              return
+                            }
+                            const result = await bus.execute(sessionId, '/' + ACCEPT_CONFLICT_COMMAND, [
+                              String(row.localTask.integration.revision),
+                              String(row.localTask.integration.proposal_digest || ''),
+                            ])
+                            if (!result || !result.ok || (result.value && result.value.result
+                                && result.value.result.kind === 'error')) {
+                              setConflictFailure((result && result.value && result.value.result
+                                && result.value.result.text) || t('refresh.failed', { reason: 'accept' }))
+                              return
+                            }
+                            setConflictFailure(null)
+                            setTick(value => value + 1)
+                          },
+                        },
+                        t('panel.acceptConflict'),
+                      ),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'nda-harness-refresh',
+                          onClick: async () => {
+                            const bus = commandBus()
+                            if (!bus) {
+                              setConflictFailure(t('refresh.unavailable'))
+                              return
+                            }
+                            const result = await bus.execute(sessionId, '/' + REJECT_CONFLICT_COMMAND, [
+                              String(row.localTask.integration.revision),
+                              String(row.localTask.integration.proposal_digest || ''),
+                            ])
+                            if (!result || !result.ok || (result.value && result.value.result
+                                && result.value.result.kind === 'error')) {
+                              setConflictFailure((result && result.value && result.value.result
+                                && result.value.result.text) || t('refresh.failed', { reason: 'reject' }))
+                              return
+                            }
+                            setConflictFailure(null)
+                            setTick(value => value + 1)
+                          },
+                        },
+                        t('panel.rejectConflict'),
+                      ),
+                    )
+                  : null,
+                conflictFailure
+                  ? h('div', { className: 'nda-harness-note nda-harness-error' }, conflictFailure)
+                  : null,
+                row.localTask && row.localTask.blocker
+                  ? h(
+                      'div',
+                      { className: 'nda-harness-line' },
+                      h('span', { className: 'nda-harness-line-key' }, t('row.blocker')),
+                      h('span', { className: 'nda-harness-line-value' }, row.localTask.blocker),
                     )
                   : null,
               ),
@@ -1644,7 +2268,8 @@ window.__ModuleLoader__.load({
           }
 
           if (!specPath) {
-            sections.push(h('div', { key: 'nospec', className: 'nda-harness-note' }, t('note.specMissing')))
+            sections.push(h('div', { key: 'nospec', className: 'nda-harness-note' },
+              row.localTask ? t('note.specPending') : t('note.specMissing')))
           } else if (specText === null) {
             sections.push(h('div', { key: 'specload', className: 'nda-harness-note' }, '…'))
           } else if (specText === '') {
@@ -1677,9 +2302,8 @@ window.__ModuleLoader__.load({
           // The page cannot call the Host directly, so a manual refresh goes
           // through the session command bus and waits for the real read.
           const refresh = React.useCallback(async () => {
-            const remote = ctx.get('remote')
-            const bus = remote && remote.commands
-            if (!bus || typeof bus.execute !== 'function') {
+            const bus = commandBus()
+            if (!bus) {
               setFailure(t('refresh.unavailable'))
               return
             }
@@ -1690,7 +2314,10 @@ window.__ModuleLoader__.load({
               if (!result || !result.ok) {
                 const code = result && result.error ? result.error.code : ''
                 setFailure(t('refresh.failed', { reason: code || t('refresh.unavailable') }))
-              } else if (result.value && result.value.result && result.value.result.kind === 'error') {
+              } else if (result.value === undefined) {
+                // The Host resolved no such command: its half is not loaded.
+                setFailure(t('refresh.failed', { reason: t('refresh.unavailable') }))
+              } else if (result.value.result && result.value.result.kind === 'error') {
                 setFailure(t('refresh.failed', { reason: result.value.result.text || '' }))
               }
               // The cache watch delivers the new data; this only re-reads now.
@@ -1704,8 +2331,8 @@ window.__ModuleLoader__.load({
 
           const cache = state.cache && state.cache.status === 'ready' ? state.cache.data : null
           const rows = React.useMemo(
-            () => buildRows(cache, state.specs || [], state.tasks || []),
-            [cache, state.specs, state.tasks],
+            () => buildRows(cache, state.specs || [], state.tasks || [], state.localTasks || []),
+            [cache, state.specs, state.tasks, state.localTasks],
           )
 
           const body = []
@@ -1766,12 +2393,12 @@ window.__ModuleLoader__.load({
                   ),
                 )
               }
-              if (row.task && row.task.stage) {
+              if (row.task && row.task.stage && !row.local) {
                 meta.push(
                   h(
                     'span',
                     { key: 'stage', className: 'nda-harness-cell nda-harness-cell-stage' },
-                    t('stage.' + row.task.stage),
+                    stageLabel(row.task.stage, t),
                   ),
                 )
               }
@@ -1795,12 +2422,12 @@ window.__ModuleLoader__.load({
                   className: 'nda-harness-card',
                   // The full title is never withheld: the row's accessible name
                   // and its tooltip both carry it, even when the cell clips.
-                  title: '#' + row.number + '  ' + (row.title || '') + '\n' + row.repo,
-                  'aria-label': t('aria.openIssue', { number: row.number }),
+                  title: badgeOf(row) + '  ' + (row.title || '') + '\n' + (row.repo || t('note.localRepo')),
+                  'aria-label': rowAria(row, t, status),
                   onClick: () => openIssue(sessionId, row, setFailure),
                 },
                 h(StatusGlyph, { shape: status.shape, tone: status.tone }),
-                h('span', { className: 'nda-harness-num' }, '#' + row.number),
+                h('span', { className: 'nda-harness-num' }, badgeOf(row)),
                 h('span', { className: 'nda-harness-card-title' }, row.title || row.key),
                 ...meta,
                 h(
@@ -1867,17 +2494,35 @@ window.__ModuleLoader__.load({
             }
 
             const cacheState = state.cache ? state.cache.status : 'none'
-            if (cacheState !== 'ready') {
-              body.push(
-                h(
-                  'div',
-                  { key: 'cache', className: 'nda-harness-note' },
-                  cacheState === 'none'
-                    ? t('note.noCache')
-                    : t('note.localOnly', { command: 'gh auth login' }),
-                ),
-              )
+            const localOnlyCache = !!cache && Array.isArray(cache.repos) && cache.repos.length > 0
+              && !cache.repos.some(repo => repo.workflowMode !== 'autonomous')
+            if (cacheState !== 'ready' || localOnlyCache) {
+              if (!rows.some(row => row.local)) {
+                body.push(
+                  h(
+                    'div',
+                    { key: 'cache', className: 'nda-harness-note' },
+                    cacheState === 'none'
+                      ? t('note.noCache')
+                      : t('note.localOnly', { command: 'gh auth login' }),
+                  ),
+                )
+              } else {
+                body.push(h('div', { key: 'cache', className: 'nda-harness-note' }, t('note.localTasks')))
+              }
+              if (cache && cache.failures && cache.failures.length) {
+                body.push(
+                  h(
+                    'div',
+                    { key: 'fail', className: 'nda-harness-note nda-harness-warn' },
+                    t('note.failures', { repos: cache.failures.map(item => item.repo).join(', ') }),
+                  ),
+                )
+              }
             } else {
+              if (rows.some(row => row.local)) {
+                body.push(h('div', { key: 'local-note', className: 'nda-harness-note' }, t('note.localTasks')))
+              }
               const freshness = freshnessOf(cache.fetchedAt, t)
               if (freshness) body.push(h('div', { key: 'age', className: 'nda-harness-note' }, freshness))
               if (cache.failures && cache.failures.length) {
@@ -1895,6 +2540,70 @@ window.__ModuleLoader__.load({
           if (failure) {
             body.push(h('div', { key: 'failure', className: 'nda-harness-note nda-harness-error' }, failure))
           }
+
+          const ov = cache && cache.openviking ? cache.openviking : { connection: 'missing_key', sourceCount: 0, sources: [] }
+          body.push(h('div', { key: 'openviking', className: 'nda-harness-note' },
+            t('panel.openviking') + ': ' + String(ov.connection || 'off') +
+            (ov.reason ? ' (' + ov.reason + ')' : '')))
+          body.push(h('div', { key: 'openviking-sources', className: 'nda-harness-note' },
+            t('panel.sources') + ': ' + String(ov.sourceCount || 0) +
+            (Array.isArray(ov.sources) && ov.sources.length ? ' ' + ov.sources.join(', ') : '')))
+          body.push(h('div', { key: 'openviking-preview', className: 'nda-harness-note' },
+            t('panel.capturePreview') + ': ' + String(ov.preview || '')))
+          body.push(h('button', {
+            key: 'openviking-reject',
+            type: 'button',
+            className: 'nda-harness-action',
+            onClick: async () => {
+              const bus = commandBus()
+              if (!bus) return
+              await bus.execute(sessionId, '/' + CAPTURE_REJECT_COMMAND, [
+                String((ov.candidate && ov.candidate.summary) || ov.preview || ''),
+                String((ov.candidate && ov.candidate.user) || ov.captureUser || ''),
+                String((ov.candidate && ov.candidate.project) || ov.captureProject || ''),
+                String((ov.candidate && ov.candidate.peer) || ov.captureProject || ''),
+                String((ov.candidate && ov.candidate.task) || ''),
+                String((ov.candidate && ov.candidate.revision) || ''),
+              ])
+              setTick(value => value + 1)
+            },
+          }, t('panel.captureReject')))
+          body.push(h('div', { key: 'openviking-capture-mode', className: 'nda-harness-note' },
+            t('panel.captureMode') + ': ' + String(ov.captureMode || ov.capture || 'off')))
+          body.push(h('button', {
+            key: 'openviking-capture-mode-off',
+            type: 'button',
+            className: 'nda-harness-action',
+            onClick: async () => {
+              const bus = commandBus()
+              if (!bus) return
+              await bus.execute(sessionId, '/' + CAPTURE_MODE_COMMAND, [
+                String(ov.captureUser || ''),
+                String(ov.captureProject || ''),
+                'off',
+              ])
+              setTick(value => value + 1)
+            },
+          }, t('panel.captureMode') + ': off'))
+          body.push(h('button', {
+            key: 'openviking-capture-mode-explicit',
+            type: 'button',
+            className: 'nda-harness-action',
+            onClick: async () => {
+              const bus = commandBus()
+              if (!bus) return
+              await bus.execute(sessionId, '/' + CAPTURE_MODE_COMMAND, [
+                String(ov.captureUser || ''),
+                String(ov.captureProject || ''),
+                'explicit',
+              ])
+              setTick(value => value + 1)
+            },
+          }, t('panel.captureMode') + ': explicit'))
+          body.push(h('div', { key: 'openviking-receipt', className: 'nda-harness-note' },
+            t('panel.captureReceipt') + ': ' + String(ov.receipt || '')))
+          body.push(h('div', { key: 'openviking-skill-hub', className: 'nda-harness-note' },
+            t('panel.skillHub') + ': ' + String(ov.skillHub || 'off')))
 
           return h(
             'div',
@@ -1958,11 +2667,22 @@ window.__ModuleLoader__.load({
           ),
         )
 
-        const tabs = ctx.get('sidebarRightTabs')
-        if (tabs && typeof tabs.register === 'function') {
-          ctx.effect(
+        /**
+         * The detail tab type, and the body that renders under it.
+         *
+         * `sidebarRightTabs` belongs to a plugin that activates on its own
+         * schedule, so reading it once with `ctx.get` during `apply` saw
+         * nothing whenever this half loaded first: the type was never
+         * registered, and the Issues row then failed with
+         * `no tab type is registered as "nda-harness-issue"`. `ctx.inject`
+         * waits for the service instead, and the body registers inside the
+         * same scope so the pair lives and dies together — the two stages the
+         * sidebar's own contract requires.
+         */
+        ctx.inject(['sidebarRightTabs'], scope => {
+          scope.effect(
             () =>
-              tabs.register({
+              scope.sidebarRightTabs.register({
                 id: TAB_ID,
                 kind: TAB_KIND,
                 multiple: true,
@@ -1974,10 +2694,12 @@ window.__ModuleLoader__.load({
               }),
             'nda-harness: issue tab type',
           )
-          ctx.slots.inject('sidebar.right.pane.tab', () =>
-            ctx.slots.register({ name: 'sidebar.right.pane.tab', key: TAB_ID, locale: NS }, IssueTab),
+          // The body registers under the type's own `id`, which is the key the
+          // seat dispatches, and only while that type is registered.
+          scope.slots.inject('sidebar.right.pane.tab', () =>
+            scope.slots.register({ name: 'sidebar.right.pane.tab', key: TAB_ID, locale: NS }, IssueTab),
           )
-        }
+        })
       },
     }
   },

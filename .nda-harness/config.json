@@ -1,4 +1,5 @@
 {
   "schema_version": 1,
-  "test_command": "true"
+  "test_command": "true",
+  "workflow_mode": "autonomous"
 }

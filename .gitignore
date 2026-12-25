@@ -5,4 +5,12 @@ dist/
 .nda-harness/tasks/
 .nda-harness/profile.json
 .nda-harness/skill-selection/
+.nda-harness/scheduler.json
+.nda-harness/session-tasks.json
+.nda-harness/locks/
+.nda-harness/skills/
+.nda-harness/integration/
+.tmp-pkg-build/
+.tmp-test-home/
+.tmp-*/
 .serena/

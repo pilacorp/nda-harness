@@ -18,13 +18,7 @@ When creating a bug issue, put `Type: bugfix` in its body using
 `pack/templates/bug-issue.md` and apply the repository's `bug` label if available.
 Verify the live issue classification at start/resume and mirror it as
 `Type: bugfix` in the local task; the local field alone is insufficient.
-For a fix restoring established intended behavior, follow workflow.md: no new spec or separate spec merge before the fix;
-reproduce, diagnose, add a regression test, fix, then sync the related spec in the
-same change before completion and human review. If none exists, add a concise
-behavior/regression spec with the fix. New requirements or unresolved intent
-conflicts use the feature path in workflow.md. Before dependent transitions,
-verify strict or fast mode from the authenticated target branch. Strict requires
-review and spec merge; fast requires the live owner evidence from workflow-check.
+For a fix restoring established intended behavior, follow workflow.md: independently review a concise regression spec before coding, reproduce, diagnose, add a regression test, fix, then sync the related spec and submit spec plus fix together for human review. New or mixed requirements use the feature path. Before dependent transitions, resolve strict or autonomous mode from the committed local target baseline, never worktree edits. Strict features require human-approved merged spec and a reviewed implementation PR; autonomous needs no GitHub issue, sign-off or spec PR. Fast was removed and must be migrated explicitly. Every task uses fresh isolated spec author, spec reviewer, implementer and implementation reviewer; there is no small-task shortcut.
 Do not infer task identity, approval or stage from branch names. Pass a stable local
 session ID with `--session` for cheap freshness checks; never use an auth token.
 

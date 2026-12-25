@@ -1,38 +1,82 @@
 # NDA Harness
 
-Spec-driven development for GitHub-based work. Shows the GitHub issues assigned to you, in the repositories your workspace
-contains, as the unit of work. Pressing one opens a detail tab in the right
-sidebar with its developer spec rendered inline, the spec's pull request, its
-reviewers and checks, and the stage recorded in the local task record.
+Strict and autonomous spec-driven development for DeepSeek Harness. The plugin
+registers workflow tools for isolated specialist roles (spec author, fresh
+reviewer, implementer, fresh implementation reviewer) and a read-only view of
+local task state and, when strict mode uses GitHub, assigned issue and pull
+request evidence. Autonomous mode needs no GitHub issue, sign-off, spec PR or
+credentials.
 
 ## Where it appears
 
 - **Issues** sits in the conversation header beside *Chat* and *Trajectory*. It
-  is the management surface: every assigned issue in the workspace, open ones
-  first and recently closed ones after, each with its repository, spec file,
-  stage and status.
+  is the management surface: assigned GitHub issues when available, plus local
+  tasks read from `.nda-harness/tasks/`, each with its mode, spec, stage and status.
 - **The right sidebar** holds one issue's detail: the spec rendered inline, its
   pull requests with reviewers and checks, and the recorded stage. It opens by
   pressing an issue in the Issues tab or in the Session panel.
 - **The Session panel** keeps a short glance of the same issues while you work
   in Chat, so switching tabs is not required to see status.
+- **NDA Hindsight** on this page signs in to the memory service. It appears
+  because the plugin also brings in the MCP servers described below.
 
-## The two halves
+## MCP servers
+
+The plugin connects the same two MCP servers the NDA Harness packages for Claude
+Code, Codex and Cursor ship, so a DeepSeek Harness session has the same tools:
+
+| Server | Purpose | Sign-in |
+| --- | --- | --- |
+| `nda-harness-hindsight` | Project memory: recall and retain notes for the bank in `.nda-harness/profile.json` | Required |
+| `nda-harness-context7` | Up-to-date library and framework documentation | None |
+
+The server names match the other clients, so one project bank and one set of
+permission rules read the same everywhere. Hindsight's tools appear as
+`mcp__nda-harness-hindsight__<tool>`.
+
+### Signing in to NDA Hindsight
+
+Use **Connect** in the NDA Hindsight section on this page. Authorization
+completes in a browser on the computer running DeepSeek Harness. Until it does,
+Hindsight lists no tools and shows as not connected — that is the expected state
+before the first sign-in, not a failure.
+
+DeepSeek Harness owns the whole flow: discovery, PKCE, the callback, credential
+storage, refresh and sign-out. The plugin bundles no token, no `Authorization`
+header, no identity-provider setting and no auth proxy, and never asks you for a
+token. Each client signs in separately; **Sign out** removes the sign-in stored
+on this computer and does not revoke the token on the server.
+
+Hindsight requests carry `X-Hindsight-Coding-Agent: dsh`, which identifies the
+client family for connection attribution on the team usage page. It carries no
+user or project data.
+
+## The halves
 
 This plugin has a Host half and a Client half, because the browser cannot reach
-GitHub.
+GitHub, plus an MCP half that needs neither.
 
 - The **Host half** runs in the DeepSeek Harness application process. It finds
   the repositories in your workspace, asks GitHub through the `gh` CLI already
   signed in on this machine, and writes the answer to a cache file.
 - The **Client half** runs in the page. It reads that cache, reads the specs and
   task records from the checkout, and draws the panel and the detail tab.
+- The **MCP half** registers the two servers above for as long as the plugin is
+  installed and enabled. Disabling or uninstalling the plugin withdraws them and
+  their tools; your saved Hindsight sign-in is reused if you install it again.
+- The **Workflow host** exposes `nda_workflow` and `nda_handoff` backed by the
+  bundled shared runtime. It enforces strict/autonomous state, role separation,
+  fresh reviewer identities, review/verification evidence and committed-baseline
+  governance. It never grants human approval or edits reviewed code.
 
 ## Requirements
 
-The GitHub CLI (`gh`) must be installed and signed in: the Host half runs
-`gh api graphql` and nothing else. Without it the panel still lists the issues
-your specs name, marked as local only, and tells you the sign-in command.
+Python 3 is required for the bundled workflow runtime. The GitHub CLI (`gh`) is
+required only for strict GitHub evidence and live issue views; autonomous
+projects need neither `gh` nor a remote. Local tasks remain visible without it.
+
+The MCP servers are independent of `gh`: they connect without it, and a GitHub
+problem never stops them.
 
 ## What it reads
 
@@ -42,6 +86,7 @@ your specs name, marked as local only, and tells you the sign-in command.
 | `.git/config`, `.git/HEAD` | Which repositories the workspace holds, and their branches |
 | `docs/sdd/*.md`, `specs/*.md`, `docs/superpowers/specs/*.md` | The developer spec of an issue |
 | `.nda-harness/tasks/*.md` | Stage, task type, and next action |
+| `.nda-harness/tasks/*/state.json` | Local strict/autonomous task stage, mode, blocker and review/verification state |
 
 Spec directories resolve under the Session's working directory **and under each
 folder directly below it that holds a `specs`, `docs`, or `.nda-harness`
@@ -125,6 +170,8 @@ raise the warning.
   GitHub, and the plugin grants no approval: the stage it shows is copied from
   the task record, and the `nda-plugin` helper plus human review remain the only
   authorities.
+- The Hindsight sign-in is stored by DeepSeek Harness, never by this plugin, and
+  is never written to the cache or the session log.
 
 ## Limits
 
@@ -142,3 +189,21 @@ raise the warning.
 - Reviewer avatars are not fetched; reviewers appear as logins with verdicts.
 - The section renders nothing when the workspace holds no issue, spec, or task
   record, so an unrelated workspace gains no empty section.
+- **A refused MCP server is skipped.** If another plugin or profile entry
+  already uses one of the two server names, that server is logged and left out;
+  the other server and the Issues panel keep working.
+
+## Session commands
+
+The Issues panel and slash menu keep these command names:
+
+- `nda-harness-refresh` re-reads GitHub.
+- `nda-harness-full-sdd` promotes a task to Full SDD when the revision matches and a reason is given.
+- `nda-harness-accept-conflict` and `nda-harness-reject-conflict` accept or reject a patch conflict.
+- `nda-harness-capture-reject` and `nda-harness-capture-mode` control OpenViking capture preview.
+
+Refresh stays on the Issues Host. Full SDD and conflict commands are registered by the workflow host. Capture commands are registered by the OpenViking host.
+
+## Cordis rows
+
+The bundle inserts the Issues Host, MCP, OpenViking, workflow, tool-policy, preset helper, delegation, context, worktree manager, and the `@deepseek-ai/dsh-agent-preset` row with id `nda-harness`. That agent-preset row remounts compaction, command-compact, and tool-result-pruner. Scheduler reservation and Decision rule fallback stay imported libraries; they are not empty Cordis rows. Preset `nda-harness` is registered once.

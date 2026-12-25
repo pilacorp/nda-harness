@@ -176,7 +176,7 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn('PRO002', completed.stdout)
 
-    def test_sub_agent_skills_ship_identically_and_stay_out_of_the_catalog(self):
+    def test_sdd_role_skills_ship_identically_and_graph_skills_are_removed(self):
         catalog = json.loads((ROOT / 'skills/catalog.json').read_text())
         self.assertEqual(
             [skill['id'] for skill in catalog['skills']],
@@ -186,24 +186,36 @@ class PluginTests(unittest.TestCase):
         build(ROOT, packages['cursor'], 'cursor')
         packages['claude'] = self.base / 'claude-subagents'
         build(ROOT, packages['claude'], 'claude')
-        graph = (self.package / 'skills/sub-agent-graph/SKILL.md').read_text(encoding='utf-8')
         loop = (self.package / 'skills/sub-agent-loop/SKILL.md').read_text(encoding='utf-8')
-        for phrase in (
-            'goal', 'relevant files', 'constraints', 'expected output', 'stop condition',
-            'Hindsight', 'Sub-agents',
-        ):
-            self.assertIn(phrase, graph)
-        for phrase in ('recall', 'retain', 'Context7', 'finding'):
-            self.assertIn(phrase, loop)
-        self.assertNotIn('internal RAG', graph)
-        self.assertNotIn('internal RAG', loop)
-        self.assertIn('does not call', loop)
+        workflow_skill = (self.package / 'skills/sdd-workflow/SKILL.md').read_text(encoding='utf-8')
+        spec = (self.package / 'skills/sdd-spec-author/SKILL.md').read_text(encoding='utf-8')
+        implementer = (self.package / 'skills/sdd-implementer/SKILL.md').read_text(encoding='utf-8')
+        reviewer = (self.package / 'skills/sdd-reviewer/SKILL.md').read_text(encoding='utf-8')
+        for phrase in ('fresh-context', 'strict', 'autonomous', 'task-state', 'Do not'):
+            self.assertIn(phrase, workflow_skill)
+        self.assertIn('non-goals', spec)
+        self.assertIn('smallest sufficient', spec)
+        self.assertIn('over-engineer', implementer)
+        self.assertIn('Red →', implementer)
+        self.assertIn('over-engineering', reviewer)
+        self.assertIn('PASS', reviewer)
+        self.assertIn('task-state', loop)
+        self.assertNotIn('graph', loop.lower())
         for package in packages.values():
-            self.assertEqual((package / 'skills/sub-agent-graph/SKILL.md').read_text(encoding='utf-8'), graph)
+            for gone in ('skills/sub-agent-graph', 'skills/sub-agent-graph-workflow'):
+                self.assertFalse((package / gone).exists())
+            self.assertEqual((package / 'skills/sdd-workflow/SKILL.md').read_text(encoding='utf-8'), workflow_skill)
+            self.assertEqual((package / 'skills/sdd-spec-author/SKILL.md').read_text(encoding='utf-8'), spec)
+            self.assertEqual((package / 'skills/sdd-implementer/SKILL.md').read_text(encoding='utf-8'), implementer)
+            self.assertEqual((package / 'skills/sdd-reviewer/SKILL.md').read_text(encoding='utf-8'), reviewer)
             self.assertEqual((package / 'skills/sub-agent-loop/SKILL.md').read_text(encoding='utf-8'), loop)
             bootstrap = (package / 'skills/session-bootstrap/SKILL.md').read_text(encoding='utf-8')
-            self.assertIn('sub-agent-graph', bootstrap)
-            self.assertIn('sub-agent-loop', bootstrap)
+            self.assertIn('sdd-workflow', bootstrap)
+            self.assertIn('sdd-reviewer', bootstrap)
+            self.assertNotIn('sub-agent-graph', bootstrap)
+        for gone in ('pack/scripts/graph_render.py', 'pack/workflows/graph-node-dag.js',
+                     'skills/sub-agent-graph'):
+            self.assertFalse((self.package / gone).exists())
 
     def test_zip_is_reproducible_complete_and_runs_after_extraction(self):
         first, second = self.base / 'first.zip', self.base / 'second.zip'

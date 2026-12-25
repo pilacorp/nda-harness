@@ -4,18 +4,11 @@ NDA Harness defines a shared development workflow for the internal team using Co
 
 The GitHub issue is the feature spec. The proposed harness helps the tech lead write, review, and revise its problem, users, outcome, scope, expected behavior, acceptance criteria, constraints, and open decisions. Supporting documents are linked when useful; no separate feature-spec document is required.
 
-Developer work starts with that issue created by an authorized tech lead. In the default strict workflow, the developer submits an implementation-ready spec for human approval and merge, then ships code and tests in a second PR from the same issue-numbered branch. Repositories can [opt into fast SDD](pack/workflow.md#fast-feature-path) to ship the spec, code, and tests in one PR. Fast mode requires an owner to sign off on the exact spec before implementation and review the final head before merge. Material issue edits require fresh approval.
+Workflow mode is `strict` (default) or `autonomous`; fast mode was removed and must be explicitly migrated. Strict features start from an authorized issue, require an independently reviewed, human-approved merged spec, then a human-reviewed implementation PR. Autonomous starts from the user request with no GitHub issue, sign-off, spec PR or credentials required; specifications stay local unless explicitly promoted. Both use the same engineering workflow and isolated roles: orchestrator, spec author, fresh independent spec reviewer, implementer and fresh independent implementation reviewer. Every task follows those gates; only artifact length scales with the task.
 
-Bug fixes that restore established intended behavior use a shorter path. Record
+Bug fixes that restore established intended behavior keep the shared gates. Record
 `Type: bugfix` in the GitHub issue body when creating it and apply the `bug` label
-when available. Verify the live issue classification and mirror it in the local
-task, then reproduce and diagnose the defect,
-add a failing regression test, and fix the code. No new spec or separate spec PR
-is required before the fix. Update the related spec's behavior, acceptance criteria
-and regression case in the same change before completion; if none exists, add a
-concise behavior/regression spec. Code and spec receive human review together.
-New requirements or unresolved conflicts with approved intent use the feature
-workflow. See [the packaged workflow](pack/workflow.md#bug-fix-path).
+when available. In strict mode verify the live issue classification, independently review a concise regression spec before coding, reproduce and diagnose the defect, add a failing regression test and fix the code. Ship spec and fix together for human review; no separate upfront spec PR is required. New or mixed requirements use the feature workflow. See [the packaged workflow](pack/workflow.md).
 
 Harness TDD uses focused unit tests in the code repository. QA owns integration and end-to-end verification; the harness does not require agents to build those test suites.
 

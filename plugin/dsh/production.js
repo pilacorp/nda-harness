@@ -1,0 +1,20 @@
+/** Shared production safety defaults. All listed capabilities stay off. */
+export const PRODUCTION = Object.freeze({
+  l1: false,
+  enableL1: false,
+  decision: false,
+  enableDecision: false,
+  comboConfirmed: false,
+  directMcp: false,
+  parallelWrite: false,
+  parallelReadOnly: true,
+  allowParallelReadOnly: true,
+  lockParallelWrite: true,
+  localSpawnOnly: true,
+  arbitraryShell: false,
+  grantArbitraryShell: false,
+  remember: false,
+  capture: false,
+  skillHub: false,
+  isolationProven: false,
+})

@@ -3,23 +3,46 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Show the GitHub issue, its developer spec, and the current SDD stage inside a DeepSeek Harness Session.",
+  "description": "Run strict or autonomous spec-driven development and show local and GitHub task progress inside a DeepSeek Harness Session.",
   "engines": {
     "dsh": "^0.3.0-rc.1"
   },
   "exports": {
     ".": "./index.js",
+    "./mcp": "./mcp.js",
+    "./openviking": "./openviking.js",
+    "./workflow": "./workflow.js",
+    "./preset": "./preset.js",
+    "./tool-policy": "./tool-policy.js",
+    "./decision": "./decision.js",
+    "./delegation": "./delegation.js",
+    "./context": "./context.js",
+    "./scheduler": "./scheduler.js",
+    "./worktree-manager": "./worktree-manager.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
+    "mcp.js",
+    "openviking.js",
+    "workflow.js",
+    "preset.js",
+    "tool-policy.js",
+    "decision.js",
+    "delegation.js",
+    "context.js",
+    "scheduler.js",
+    "worktree-manager.js",
+    "runtime",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
-    "icon.svg"
+    "icon.svg",
+    "production.js",
+    "roles.js"
   ],
   "dsh": {
     "bundle": {
