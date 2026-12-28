@@ -1,7 +1,8 @@
 # Set up OpenCode, DeepSeek Harness and OpenViking
 
 For OpenCode or manual setup, choose one path below. If you already use DeepSeek
-Harness, go directly to [OpenViking for DSH](#openviking-for-dsh).
+Harness, go directly to [OpenViking for DSH](#openviking-for-dsh) or
+[NDA Harness for DSH](#nda-harness-for-dsh).
 
 | User request | What to set up | Access needed |
 | --- | --- | --- |
@@ -480,6 +481,37 @@ matching method for the affected profile.
 
 Restore only the settings changed for DSH. Keep shared credentials used by other
 clients. Restart the affected client and confirm its model provider is unchanged.
+
+## NDA Harness for DSH
+
+The [DSH plugin](dsh/README.md) adds the NDA workflow to a DSH 0.4.0-rc.1 profile.
+It keeps the current model provider and does not install OpenViking.
+
+1. Use a trusted checkout of this repository. Check `node --version`; DSH
+   0.4.0-rc.1 needs Node.js 24.22.3 or newer.
+2. Build the archive from the checkout root: `node dsh/scripts/build.mjs`.
+3. Pick the profile the user runs.
+   - CLI: `dsh --version` and `pnpm --version`, then
+     `node dsh/scripts/profile.mjs install --profile web`.
+   - Desktop on macOS: quit Desktop and run
+     `node dsh/scripts/profile.mjs install --profile desktop --dsh "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"`.
+4. For remote classification, supply `OMNIROUTE_BASE_URL` and `OMNIROUTE_API_KEY`
+   in the launch environment or `$DSH_HOME/.env`. Without them the plugin uses its
+   local fallback.
+5. Run `node dsh/scripts/profile.mjs diagnose --profile <profile>` with the same
+   `--dsh` option. Expect `installed` and `enabled` to be `true`.
+6. Start a new session with the standard preset and confirm `/develop`, `/review`
+   and `/verify` are available.
+
+For a lighter coding preset on macOS, use the optional
+[NDA Lite patch](dsh/examples/nda-lite.patch.yml). Quit DSH, back up the profile's
+`cordis.patch.yml` and merge the example by row ID. Update existing rows in place
+and insert `preset-nda-lite` only once. Restart DSH and open a new session.
+Independent `nda_delegate` calls in one response can run in parallel. Keep writes
+to shared files sequential.
+
+To roll back, restore the previous preset settings before running
+`node dsh/scripts/profile.mjs remove --profile <profile>`.
 
 ## Verification and rollback
 

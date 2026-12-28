@@ -1,0 +1,4 @@
+- insert:
+    - id: nda-harness
+      name: nda-harness-dsh
+      config: {}

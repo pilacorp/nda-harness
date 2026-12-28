@@ -46,6 +46,21 @@ permissions alone cannot disable lifecycle capture. Keep credentials outside Git
 use a personal user key. See [memory controls](../opencode/README.md#memory) before
 sending sensitive content. Coding can continue if OpenViking is unavailable.
 
+## DeepSeek Harness adapter
+
+The [DSH plugin](../dsh/README.md) is a Cordis bundle. `dsh/scripts/build.mjs` copies
+the decision modules and workflow assets from `opencode/` into a self-contained
+archive, so the OpenCode pack remains the single source and still works on its own.
+
+- `dsh/lib/routing.mjs` maps DSH user messages onto the shared classifier and
+  injects the chosen workflow once through `agent/pre-step`.
+- `dsh/lib/workflow.mjs` maps the lead session to `nda-orchestrator` and starts
+  child roles through the `nda_delegate` tool. A DSH tool guard enforces each
+  role's tool limits.
+- `dsh/lib/tools.mjs` applies the numbered-write guard to DSH file tools.
+
+The adapter leaves the coding model unchanged and adds no memory client.
+
 ## Deployment and rollback
 
 [Railway staging](railway-staging.md) hosts OmniRoute and OpenViking over HTTPS and

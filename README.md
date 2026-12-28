@@ -12,6 +12,8 @@ personal memory.
 - [Stage the NDA workflow pack](opencode/README.md#setup-diagnose-remove) in an
   isolated home for OmniRoute-only agents. Applying the pack opts into OpenViking
   capture, which can include tool output and child sessions.
+- [Install the DSH plugin](dsh/README.md) to use the same workflow in DeepSeek
+  Harness 0.4.0-rc.1 with your existing model provider.
 - [Connect to Railway staging](docs/railway-staging.md) to configure an existing
   OmniRoute v2 plugin **or** the pack provider, verify credentials and roll back.
 - [Understand the architecture](docs/architecture.md) to see which checks run in code
@@ -50,3 +52,13 @@ python3 -m unittest opencode.tests.test_pack.PackLayoutTests opencode.tests.test
 
 See the [verification report](opencode/VERIFICATION.md) for observed behavior and the
 [live checklist](opencode/docs/live-checklist.md) for checks that need a real session.
+
+Build and test the DSH plugin with the following commands. The tests install the
+pinned DSH CLI into a temporary directory.
+
+```sh
+node dsh/scripts/build.mjs
+node --test dsh/tests/*.test.mjs
+```
+
+See the [DSH verification report](dsh/VERIFICATION.md) for results and gaps.

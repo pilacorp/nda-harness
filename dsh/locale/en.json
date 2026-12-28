@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "NDA Harness",
+    "description": "Adds the NDA develop, review and verify workflow to coding sessions. Use /develop, /review or /verify, or the nda-develop, nda-review and nda-verify skills. When OMNIROUTE_BASE_URL and OMNIROUTE_API_KEY are set, a short sanitized task description is sent to that gateway to choose a workflow level. Your coding model is unchanged and no memory plugin is installed."
+  }
+}
