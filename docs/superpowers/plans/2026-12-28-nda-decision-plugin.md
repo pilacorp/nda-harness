@@ -4,7 +4,7 @@
 
 Route each new NDA development task to the smallest safe SDD/TDD workflow. The T3 pilot used seven child sessions and three spec review rounds for a one-line whitespace fix. Its parent closed pending despite an independent verdict. Target zero child sessions and zero workflow documents for that fix, while retaining real Red and Green runs. This plan supersedes the V0/V1 exclusion of custom plugins only for this classifier.
 
-Work in the existing opencode/ pack. Keep OpenViking upstream, Superpowers, OmniRoute coding models and native OpenCode agents. No extra model agent, scheduler, worktree manager, dashboard, memory client or task database. Do not modify DSH or active profiles.
+Work in the existing opencode/ pack. Keep OpenViking upstream, Superpowers, OmniRoute coding models and native OpenCode agents. No extra model agent, scheduler, worktree manager, dashboard, memory client or task database. Do not modify active profiles.
 
 ## 1. Establish the OpenCode contract
 

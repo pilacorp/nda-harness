@@ -128,7 +128,7 @@ See `docs/live-checklist.md` and the T3 pilot checklist in `docs/decision-plugin
 - OpenCode cannot give each subagent a separate OpenViking identity.
 - Plugin hooks can capture child sessions even when reviewer OpenViking tools are denied.
 - Known OpenCode fallback race: issue 66110.
-- Rollback is independent of DSH and only removes pack-staged files from an isolated home.
+- Rollback only removes pack-staged files from an isolated home.
 - Server-side memories already committed are not deleted by pack rollback.
 - Previously installed isolated packs must be removed before staging `nda-decision`.
 - Live T3 pilot metrics were not collected.

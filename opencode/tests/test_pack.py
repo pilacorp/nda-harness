@@ -406,14 +406,14 @@ class PackLayoutTests(unittest.TestCase):
             "rollback",
             "offline",
             "reviewer",
-            "https://ov.pila.vn",
+            "https://openviking-staging.up.railway.app",
             PLUGIN_SPEC.lower(),
         ):
             self.assertIn(needle, readme, needle)
         self.assertNotIn("direct mcp is optional", readme)
         self.assertIn("personal memory", checklist)
         self.assertIn("across sessions", checklist)
-        self.assertIn("OPENVIKING_URL=https://ov.pila.vn", env)
+        self.assertIn("OPENVIKING_URL=https://openviking-staging.up.railway.app", env)
         self.assertNotRegex(env, r"ovrk_[A-Fa-f0-9]{16,}")
         self.assertIn(PLUGIN_SPEC.lower(), verification)
         self.assertIn("unverified", checklist)

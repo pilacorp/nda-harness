@@ -1,6 +1,6 @@
 # NDA OpenCode pack
 
-Opt-in pack for T3 Code and OpenCode 2. Legacy DSH and other client packages stay unchanged. This pack stages the official `@openviking/opencode-plugin@2026.12.25` and its bundled MCP, plus the local `nda-decision` classifier plugin. It adds no scheduler, memory adapter, credential store, dashboard, or Hindsight integration.
+Opt-in pack for T3 Code and OpenCode 2. This pack stages the official `@openviking/opencode-plugin@2026.12.25` and its bundled MCP, plus the local `nda-decision` classifier plugin.
 
 ## Ownership
 
@@ -12,7 +12,12 @@ Opt-in pack for T3 Code and OpenCode 2. Legacy DSH and other client packages sta
 
 ## Compatibility notes
 
-Offline CLI tests used OpenCode `v2.5.1`. T3 Code `0.1.18` was detected. The live T3 integration remains unverified.
+Offline CLI tests used OpenCode `v2.5.1`. T3 Code `0.1.18` was detected. The pack has one
+completed live T3 run per workflow on a single behavior change, plus a live Jev
+classification result; those runs are recorded in `VERIFICATION.md` (2026-12-28). General T3 support,
+gateway-failure behaviour, live skill loading and cross-session memory recall are not
+established by them. The separate Railway staging smoke checks are in
+[Observed results and limits](../docs/railway-staging.md#observed-results-and-limits).
 
 OpenCode 2 native shapes used here:
 
@@ -55,7 +60,9 @@ opencode/scripts/remove.sh --apply --home /tmp/nda-oc-home --project /tmp/nda-oc
 
 The scripts refuse the real user home so the active profile stays untouched. Repeating setup checks the staged files. To upgrade from the earlier Direct MCP pack or from a pack without `nda-decision`, remove with the same home and project first. If a staged file was edited, removal stops. Keep the isolated home private because the manifest stores the original configurations. Unrelated agents, plugins, MCP servers, OmniRoute aliases, and settings are preserved. Setup migrates a leftover V1 `plugin` key to `plugins` and removes a Direct MCP `openviking` entry so the official plugin is the only OpenViking MCP registration. Disable decision routing without removing the pack by setting `NDA_DECISION_ENABLED=0` and restarting OpenCode.
 
-Export names from `templates/env.example`. Keep values out of Git. The documented server example is `https://ov.pila.vn`. Put the per-user key in the process environment or in `~/.openviking/ovcli.conf`. Never use a ROOT/admin key. Setup does not write credentials.
+Export names from `templates/env.example`. Keep values out of Git. The Railway staging examples are `https://omniroute-staging-7fc631a7.up.railway.app/v1` for `OMNIROUTE_BASE_URL` and `https://openviking-staging.up.railway.app` for `OPENVIKING_URL`. Put the per-user OpenViking key in the process environment or in `~/.openviking/ovcli.conf` (mode `0600`). Never use a ROOT/admin key. Setup does not write credentials.
+
+[Railway staging](../docs/railway-staging.md) covers the pack provider and the separate OmniRoute v2 plugin profile, precedence, restart, rollback and smoke checks. Use only one of those two OmniRoute configurations in a profile.
 
 ## T3
 
@@ -75,6 +82,8 @@ T3 inherits the OpenCode process environment. It discovers models from the OpenC
 | `omniroute/main` | `OMNIROUTE_MODEL_MAIN` | Primary coding |
 | `omniroute/small` | `OMNIROUTE_MODEL_SMALL` | Title, compaction, summary |
 | `omniroute/specialist` | `OMNIROUTE_MODEL_SPECIALIST` | Spec, explore, review |
+
+Each environment value is the model ID sent to the gateway. Choose IDs that the gateway lists; see [OpenCode pack provider](../docs/railway-staging.md#opencode-pack-provider).
 
 If OmniRoute is down, requests fail. The pack does not configure OpenAI, Anthropic, or OpenCode free models as fallback.
 

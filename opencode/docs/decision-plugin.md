@@ -20,7 +20,7 @@ Skipped: non-coding questions, `/review`, `/verify`, unrelated agents, child ses
 
 ## Classifier
 
-Configured OmniRoute gateway, `POST {base}/v1/systemone`, default model `openrouter/typesafe/jev-1.16`. Bases with or without `/v1` are normalized. An explicit `OMNIROUTE_API_KEY` takes precedence. Otherwise the plugin can resolve the active OpenCode OmniRoute connection using only the HTTPS endpoint of the personal OmniRoute v2 plugin configuration in `~/.config/opencode/opencode.json`. No OpenRouter key. No credential export through the CLI. HTTPS only, except loopback fixtures with `NDA_DECISION_ALLOW_LOOPBACK=1`. Redirects are rejected. The default timeout is 20 seconds (`NDA_DECISION_TIMEOUT_MS=20000`). No retries.
+Configured OmniRoute gateway, `POST {base}/v1/systemone`, default model `openrouter/typesafe/jev-1.16`. Bases with or without `/v1` are normalized. An explicit `OMNIROUTE_API_KEY` takes precedence. Otherwise the plugin can resolve the active OpenCode OmniRoute connection using only the HTTPS endpoint of the personal OmniRoute v2 plugin configuration in `~/.config/opencode/opencode.json`. No OpenRouter key. No credential export through the CLI. HTTPS only, except loopback fixtures with `NDA_DECISION_ALLOW_LOOPBACK=1`. Redirects are rejected. The default timeout is 20 seconds (`NDA_DECISION_TIMEOUT_MS=20000`). No retries. For the staging gateway, see [Decision plugin precedence](../../docs/railway-staging.md#decision-plugin-precedence).
 
 The request contains a short sanitized task and typed `level` / `clarify` questions. No transcript, source files, tool output, personal memory, or credentials. Sensitive input skips remote inference. Logs omit raw requests, responses, and auth.
 
@@ -54,4 +54,6 @@ Record duration, classifier calls, subagent count, artifacts, Red/Green evidence
 
 ## Verification limits
 
-Unit tests use a loopback fake System One endpoint. Isolated CLI checks prove plugin staging, hook registration, one classifier call, and L1 instruction injection into the orchestrator model request. Live Jev, T3 prompt arrival, and model obedience remain unverified until the live checklist is run. A prompt assertion is not a passed scenario.
+Unit tests use a loopback fake System One endpoint. Isolated CLI checks prove plugin staging, hook registration, one classifier call, and L1 instruction injection into the orchestrator model request.
+
+Limited live checks did run: one standalone classification returned L1 in 4793 ms, and one live T3 pass per workflow completed on a single behavior change (see `../VERIFICATION.md`). They do not establish general model obedience, prompt arrival for every command shape, or gateway-failure handling. Those stay open on the live checklist, and a prompt assertion is still not a passed scenario.
