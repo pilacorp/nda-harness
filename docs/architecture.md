@@ -50,5 +50,5 @@ sending sensitive content. Coding can continue if OpenViking is unavailable.
 
 [Railway staging](railway-staging.md) hosts OmniRoute and OpenViking over HTTPS and
 keeps Redis private. Its data is a point-in-time copy. Restoring a client profile
-does not move or erase remote writes. See [installation](../INSTALLATION.md) for
+does not move or erase remote writes. See [pack installation](../opencode/README.md#setup-diagnose-remove) for
 isolated setup and [rollback](railway-staging.md#rollback) for endpoint changes.

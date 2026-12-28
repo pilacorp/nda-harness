@@ -7,9 +7,11 @@ personal memory.
 
 ## Get started
 
-- [Install in an isolated home](INSTALLATION.md) to preview the pack and try it without
-  changing your active profile. Applying the pack opts into OpenViking capture, which
-  can include tool output and child sessions.
+- [Choose a setup path](INSTALLATION.md) for OpenCode Go with the OpenViking
+  plugin or manual connections to OmniRoute and OpenViking.
+- [Stage the NDA workflow pack](opencode/README.md#setup-diagnose-remove) in an
+  isolated home for OmniRoute-only agents. Applying the pack opts into OpenViking
+  capture, which can include tool output and child sessions.
 - [Connect to Railway staging](docs/railway-staging.md) to configure an existing
   OmniRoute v2 plugin **or** the pack provider, verify credentials and roll back.
 - [Understand the architecture](docs/architecture.md) to see which checks run in code
