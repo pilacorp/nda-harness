@@ -18,8 +18,9 @@ ok('cells do not grow', /nda-harness-cell\{flex:0 0 auto/.test(css))
 ok('no wrapping in the row', !/nda-harness-card\{[^}]*flex-wrap:wrap/.test(css))
 
 // Essential Text Truncation (CRITICAL): clipped text stays reachable.
-ok('full title in tooltip', card.includes("title: '#' + row.number"))
-ok('accessible name independent of clipping', card.includes("'aria-label': t('aria.openIssue'"))
+ok('full title in tooltip', /title: badgeOf\(row\).*row\.title/.test(card))
+ok('accessible name independent of clipping', /'aria-label': rowAria\(row, t, status\)/.test(card)
+  && /function rowAria[\s\S]*aria\.openIssue/.test(src) && src.includes('row.title'))
 ok('spec cell keeps full path in title', /title: row\.spec\.path/.test(card))
 
 // Text Reflow (CRITICAL): no fixed heights clipping text.

@@ -35,7 +35,7 @@ The pinned-policy component includes the mandatory Superpowers, RTK, and Context
 
 The agent reads repository code directly on the developer's device. The feature/architecture RAG must not ingest repository code. Personal memory stores preferences and individual working notes, not code dumps or raw agent transcripts. It does not establish organizational requirements or decisions. This does not imply local model inference: the team's coding-agent provider and existing data policies still apply.
 
-The data flow is: tech-lead feature-issue drafting → review/revision → authorized issue publication → developer task and local code/scoped knowledge inspection → developer-spec drafting/review → human spec approval → test evidence and implementation → PR checks and human code review → merge. Strict mode also requires the spec to merge before implementation; fast mode uses owner sign-off on the issue instead. CI uses repository evidence rather than making live RAG or memory calls to decide compliance; issue and approval validation reads authenticated GitHub metadata.
+The workflow is shared across strict and autonomous governance: preserve intent → independently author a minimal human-readable spec → fresh independent spec review → governance check → implement with TDD → fresh independent implementation review → evidence mapped to acceptance criteria → delivery. Strict features require authorized GitHub issues, human-approved merged specs and human-reviewed implementation PRs; verified strict regressions require independently reviewed regression specs and submit spec plus fix together. Autonomous starts from user intent with local artifacts and no GitHub issue, sign-off, spec PR or credentials. Fast mode was removed and requires explicit migration. Every task uses isolated specialist roles; only artifact length scales with the task. CI validates repository evidence without live RAG or memory dependencies.
 
 ## Mandatory coding dependencies: Superpowers, RTK, and Context7
 
@@ -60,7 +60,7 @@ Local dependency setup is part of the future adoption tooling. Keep `.nda-harnes
 
 Use [Superpowers](https://github.com/obra/superpowers) as a required workflow dependency. Its installation differs by agent; verify the selected pinned release on every supported Codex, Claude Code, and Cursor surface rather than assuming installation in one agent enables another. Load its bootstrap at coding-session start, then load only the workflow skills relevant to the current stage/assignment. Requiring Superpowers does not mean inlining its entire skill collection into every agent.
 
-Maintainers define a reviewed mapping from the pinned Superpowers skills to NDA stages: requirements/design work supports Understand and Specify; planning/execution supports approved implementation; TDD supports Red → Green → Refactor; review and verification support Review. Bug investigation must reproduce the defect and inspect callers before a fix. A tech-lead issue precedes task work, and spec approval precedes feature implementation. Strict mode uses sequential spec and code PRs; fast mode uses one PR and revision-bound owner sign-off. Unit tests cover relevant logic, and QA owns integration and end-to-end scenarios.
+Maintainers define a reviewed mapping from the pinned Superpowers skills to NDA stages: requirements/design work supports Understand and Specify; planning/execution supports reviewed implementation; TDD supports Red → Green → Refactor; review and verification support Review. Bug investigation must reproduce the defect and inspect callers before a fix. In strict mode a tech-lead issue precedes task work and human-approved merged spec precedes feature implementation; verified regressions still receive independent regression-spec review before coding. Autonomous uses the user request and local task artifacts. Unit tests cover relevant logic, and QA owns integration and end-to-end scenarios.
 
 Resolve conflicting upstream instructions in the reviewed adapter/mapping before declaring the setup ready. A Superpowers conversational sign-off is not GitHub spec approval; its workflow cannot automatically change spec locations, create another branch, close the issue early, bypass hooks, or introduce mandatory multi-agent orchestration. Agents report unresolved conflicts instead of silently choosing a process. Relevant skill use does not confer approval or permission for external actions.
 
@@ -224,16 +224,15 @@ The implementation PR body contains `Closes #123` and links the merged spec PR. 
 
 The default feature path is one feature branch and two sequential PRs per behavior-change task: a **spec-only PR**, then an **implementation PR**, both from `feat/<issue-number>-<feature>` into main. The tech lead reviews from their own device in GitHub; no access to the developer's device or agent session is required. GitHub distinguishes an Approve review from a comment or request for changes; use an authorized human's explicit approval. See [GitHub PR reviews](https://docs.github.com/en/pull-requests/reference/pull-request-reviews).
 
-The [fast feature path](../pack/workflow.md#fast-feature-path) is an explicit
-target-branch opt-in. A read-only GitHub check verifies an owner's issue
-sign-off against the remote spec commit and local bytes. One PR carries the spec,
-code and tests; the final head needs owner review and passing CI. The check is
-separate from local context collection and pre-commit, and GitHub protections
-still govern merge. The two-PR steps below describe strict mode.
+The shared strict/autonomous workflow is defined in [the packaged workflow](../pack/workflow.md).
+The two-PR steps below describe strict features; autonomous tasks keep specifications
+local and need no GitHub issue, sign-off, spec PR or credentials. Verified strict
+regressions receive independent regression-spec review before coding and submit the
+spec plus fix together for human review.
 
 Create `feat/<issue-number>-<feature>` and submit `specs/<feature>.md` in the first PR, without implementation changes. Keep the branch after the spec merges, fetch main, and merge updated main into that same branch before starting local TDD. Then push implementation changes and open a second PR from the same branch. This synchronization also handles squash/rebase merges without requiring a force push. Prevent automatic deletion of the feature branch after the spec PR, or re-push the retained local branch under the same name if it was deleted remotely. Delete the branch only after the implementation PR merges. Reuse an existing spec location when present; use `specs/<feature>/` only when multiple documents are needed.
 
-Bug fixes restoring established intended behavior use the [bug-fix path](../pack/workflow.md#bug-fix-path): an issue-linked `Type: bugfix` task can diagnose, add a regression test and fix code without a new upfront spec or separate spec PR. Sync the related spec in the same change before completion and review code/spec together; add a concise behavior/regression spec if none exists. New requirements or unresolved conflicts with approved intent use the feature path. The following spec-first steps apply to features.
+Bug fixes restoring established intended behavior use the shared workflow: an independently reviewed concise regression spec precedes coding, then reproduce, diagnose, add a regression test and fix. Strict mode also verifies live issue classification; spec and fix are reviewed together with no separate upfront spec PR. New requirements or unresolved conflicts with approved intent use the feature path. The following spec-first steps apply to strict features.
 
 The developer submits the spec and acceptance criteria without production implementation, resolves feedback, and gets approval from the designated spec approver. Merge the spec under required review rules. The local agent then fetches the merged revision and verifies the approved spec before starting Red. While approval is pending or changes are requested, it pauses dependent test/implementation work.
 

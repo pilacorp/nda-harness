@@ -1,7 +1,33 @@
 {
   "meta": {
     "title": "NDA Harness",
-    "description": "Phát triển theo đặc tả cho công việc dựa trên GitHub: liệt kê các issue được giao cho bạn trong workspace này và mở đặc tả, pull request đặc tả, người review và giai đoạn của từng issue ở thanh bên phải. Cần đăng nhập GitHub CLI.",
+    "description": "Phát triển theo đặc tả strict và autonomous: công cụ workflow với vai trò tách biệt, trạng thái task cục bộ và bằng chứng GitHub khi dùng strict. Chế độ autonomous không cần issue GitHub, phê duyệt, spec PR hay thông tin đăng nhập. Đồng thời kết nối máy chủ MCP bộ nhớ NDA Hindsight và tài liệu Context7.",
     "detail": "docs/DETAIL.md"
+  },
+  "panel": {
+    "revision": "Phiên bản",
+    "summary": "Tóm tắt",
+    "retry": "Thử lại",
+    "quota": "Hạn mức",
+    "fallback": "Dự phòng",
+    "checkouts": "Checkout còn giữ",
+    "openviking": "OpenViking",
+    "sources": "Nguồn",
+    "capturePreview": "Xem trước nội dung lưu",
+    "captureReject": "Từ chối lưu",
+    "captureMode": "Chế độ ghi",
+    "captureReceipt": "Biên nhận capture",
+    "skillHub": "Skill Hub",
+    "level": "Mức",
+    "fullSdd": "Full SDD",
+    "promoteFullSdd": "Nâng lên Full SDD",
+    "promoteReason": "Lý do",
+    "acceptConflict": "Chấp nhận xung đột",
+    "rejectConflict": "Từ chối xung đột",
+    "originalDiff": "Diff gốc",
+    "currentDiff": "Thay đổi hiện tại",
+    "proposedMerge": "Bản merge đề xuất",
+    "conflict": "Xung đột",
+    "stale": "Tác vụ này đã đổi. Hãy làm mới trước khi ghi."
   }
 }

@@ -6,10 +6,23 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 
 OPERATIONS = ("session-bootstrap", "task-prepare", "context-refresh", "context-checkpoint", "context-resume")
+
+
+def governance(root):
+    """Read the committed baseline mode when the shared runtime is available."""
+    try:
+        scripts = Path(__file__).resolve().parents[2] / "scripts"
+        if str(scripts) not in sys.path:
+            sys.path.insert(0, str(scripts))
+        from nda_harness.workflow import resolve
+        return resolve(root)
+    except Exception:
+        return {"status": "blocked", "diagnostic": "baseline_unavailable", "workflow_mode": None}
 
 
 def sha(data):
@@ -247,6 +260,7 @@ def prepare(args):
             explicit = previous.get("task")
         task = local_path(root, explicit) if explicit else None
         record = fields(task) if task else {}
+        baseline = governance(root)
         task_type = record.get("Type", "feature")
         if task_type not in ("feature", "bugfix"):
             blockers.append("Task Type must be feature or bugfix")
@@ -261,7 +275,8 @@ def prepare(args):
                 blockers.append("Explicit --role tech-lead|developer is required")
             if args.role == "developer" and not task:
                 blockers.append("Explicit --task pointing to an issue-linked task record is required")
-            if task and (not record.get("Issue") or record["Issue"].startswith("<")):
+            if (baseline.get("workflow_mode") != "autonomous" and task
+                    and (not record.get("Issue") or record["Issue"].startswith("<"))):
                 blockers.append("Task record must reference the published feature issue")
             if args.stage == "implementation" and not spec and task_type != "bugfix":
                 blockers.append("Local issue-linked developer spec required before implementation")
@@ -280,16 +295,19 @@ def prepare(args):
         pending = ["Read full policy/profile/workflow and relevant sources; briefs are navigation only"]
         if task_type == "bugfix":
             pending.extend([
-                "Verify the live issue's bug label or Type: bugfix body field and evidence that this restores established behavior; a local field alone is insufficient; new behavior or unresolved spec conflicts require the feature workflow",
+                "Every task follows the same workflow: isolated spec author, fresh spec reviewer, implementer, fresh implementation reviewer. No task-size shortcut",
+                "Independently review a concise regression spec before coding; strict mode also verifies the live issue bug classification",
                 "Reproduce the bug, establish root cause and run unit Red/Green/Refactor with a regression test",
-                "Before completion, update the related spec's behavior/acceptance and regression case in the same change; if none exists, add a concise behavior/regression spec",
-                "Human code/spec review remains required; local metadata never authorizes a stage transition",
+                "Verify every acceptance criterion with real evidence; skipped tests are not passing evidence. Local metadata never authorizes a stage transition",
             ])
         else:
             pending.extend([
-                "At task start/resume/dependent transitions, verify live issue content and workflow mode from the authenticated target branch; reconcile material changes",
-                "Strict requires reviewed merged spec content; fast requires workflow-check and matching owner-approved spec content. Local metadata never authorizes a stage transition",
+                "At task start/resume/dependent transitions, recheck the committed local target baseline and workflow mode; reconcile policy changes",
+                "Strict features require reviewed merged spec content and a human-reviewed implementation PR; strict regressions require independently reviewed spec plus fix in one PR",
+                "Autonomous requires no issue, human sign-off, spec PR or GitHub access. Every task has isolated roles and independent reviews",
             ])
+        if baseline.get("status") == "blocked":
+            pending.insert(0, "Governance baseline unavailable: " + str(baseline.get("diagnostic", "baseline_unavailable")))
         if stale:
             pending.insert(0, "Local input changed: reread affected sources and reassess test/spec evidence")
         output = {"schema_version": 1, "operation": args.operation,

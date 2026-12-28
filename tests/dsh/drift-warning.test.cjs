@@ -16,7 +16,7 @@ ok('cache carries lastEditedAt', /lastEditedAt: issue\.lastEditedAt \? String\(i
 
 // --- the row must carry it, and the check must use it
 ok('row carries lastEditedAt', /lastEditedAt: issue\.lastEditedAt \|\| ''/.test(src))
-const driftStart = src.indexOf('// Fingerprint drift')
+const driftStart = src.indexOf('row.lastEditedAt')
 const drift = src.slice(driftStart, src.indexOf('if (!specPath) {', driftStart))
 ok('drift reads lastEditedAt', drift.includes('row.lastEditedAt'))
 ok('drift no longer reads updatedAt', !/Date\.parse\(row\.updatedAt\)/.test(drift))

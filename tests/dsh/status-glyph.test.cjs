@@ -2,7 +2,7 @@ const fs=require('fs')
 const src=fs.readFileSync(require('path').join(__dirname,'../../plugin/dsh/client.js'),'utf8')
 const React={createElement:(type,props,...kids)=>({type,props:props||{},kids:kids.flat().filter(Boolean)})}
 const h=React.createElement
-const i=src.indexOf('    /**\n     * Status glyph')
+const i=src.indexOf('    function StatusGlyph(props) {')
 const j=src.indexOf('    function ageOf(iso) {')
 const Glyph=new Function('h', src.slice(i,j)+'\nreturn StatusGlyph;')(h)
 const shapes=['done','failed','attention','approved','review','active','draft']

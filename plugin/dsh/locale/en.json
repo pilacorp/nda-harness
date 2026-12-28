@@ -1,7 +1,33 @@
 {
   "meta": {
     "title": "NDA Harness",
-    "description": "Spec-driven development for GitHub-based work: lists the issues assigned to you in this workspace and opens each one's developer spec, spec pull request, reviewers and stage in the right sidebar. Needs the GitHub CLI signed in.",
+    "description": "Strict and autonomous spec-driven development: isolated role workflow tools plus local task and, when strict, GitHub spec and review status. Autonomous mode needs no GitHub issue, sign-off, spec PR or credentials. Also connects the NDA Hindsight memory and Context7 documentation MCP servers.",
     "detail": "docs/DETAIL.md"
+  },
+  "panel": {
+    "revision": "Revision",
+    "summary": "Summary",
+    "retry": "Retry",
+    "quota": "Quota",
+    "fallback": "Fallback",
+    "checkouts": "Checkouts",
+    "openviking": "OpenViking",
+    "sources": "Sources",
+    "capturePreview": "Capture preview",
+    "captureReject": "Reject capture",
+    "captureMode": "Capture mode",
+    "captureReceipt": "Capture receipt",
+    "skillHub": "Skill Hub",
+    "level": "Level",
+    "fullSdd": "Full SDD",
+    "promoteFullSdd": "Promote to Full SDD",
+    "promoteReason": "Reason",
+    "acceptConflict": "Accept conflict",
+    "rejectConflict": "Reject conflict",
+    "originalDiff": "Original diff",
+    "currentDiff": "Current changes",
+    "proposedMerge": "Proposed merge",
+    "conflict": "Conflict",
+    "stale": "This task changed. Refresh before writing."
   }
 }

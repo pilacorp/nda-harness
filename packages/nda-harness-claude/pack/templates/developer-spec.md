@@ -1,74 +1,59 @@
-# <Feature title>
+# <Feature or regression title>
 
-Feature issue: <published issue URL>
-Issue updated at: <UTC timestamp>
-Issue body SHA-256: <fingerprint>
+Workflow mode: <strict or autonomous>
+Feature issue: <published issue URL; required for strict features, optional otherwise>
+Type: <feature or bugfix>
 Consulted source revisions: <references>
-Spec branch: <branch>
+Reviewed spec digest: <set by the shared task-state runtime after PASS>
 
-<!-- The first line above is the mapping key: tooling finds this spec from its
-issue through it, and reads nothing else to pair the two. Keep it, and keep the
-timestamp and fingerprint current, or the spec reads as an unpublished draft. -->
+<!-- In strict mode keep the Feature issue line as the first issue reference the
+tooling reads. Do not imply approval; approvals belong to the task-state runtime.
+Keep this document as short as possible while remaining unambiguous. -->
 
-## Summary
+## Intent
 
-<Explain the problem, proposed behavior, key decisions, and important limits in
-clear upper-intermediate English. Keep this section easy to verify before reading
-the detailed implementation contract below.>
+<The user's problem and the smallest sufficient outcome, in clear English.
+Explain why this change is needed without implementation detail.>
 
-## Setup and daily use
+## Scope
 
-<When setup is needed, describe administrator and developer steps, prerequisites,
-credential handling, verification, and normal use. Mark proposed commands clearly.
-Omit this section when no setup or usage changes are needed.>
+<What is included. Name affected behavior, interfaces, configuration, data flow,
+compatibility and recovery. Reuse existing patterns and components.>
 
-## Outcome and boundaries
+## Non-goals
 
-Task classification: <behavior change or documentation/mechanical>
-Describe outcome, scope, constraints, observed current/proposed behavior and callers.
+<Explicitly what we are not doing. Include tempting abstractions, future
+extensibility, unrelated refactoring and edge cases outside the requested outcome.>
 
-## Implementation
+## Approach
 
-Describe interfaces/configuration, data flow, compatibility and recovery.
+<The simplest sufficient technical approach. Justify any new dependency,
+abstraction or layer. Do not include a step-by-step implementation checklist.>
 
-## Acceptance mapping
+## Acceptance criteria
 
-| ID | Issue criterion | Expected behavior |
-| --- | --- | --- |
-| AC-01 | <source criterion> | <observable result> |
+| ID | Observable result |
+| --- | --- |
+| AC-01 | <A testable outcome a reviewer and implementer can agree on> |
 
-## Concrete test cases
+## Verification
 
-| ID | Setup/input | Action | Expected result | Layer / acceptance IDs |
-| --- | --- | --- | --- | --- |
-| TC-01 | <fixture> | <action> | <assertion> | <unit/integration/manual; AC-01> |
+<How each criterion will be demonstrated: unit, integration, manual evidence.
+Name failure cases. Distinguish planned checks from executed evidence; a skipped
+test is not passing evidence.>
 
-Distinguish planned tests from executed evidence. Describe failure cases.
+## Decisions, risks and documentation
 
-## Hook changes
+<Open user decisions, constraints, risks, rollback/recovery and documentation
+impact. State unresolved questions instead of silently choosing scope.>
 
-<None, or guide links, affected surfaces/scopes, triggers, failure and fallback>
+## Handoff
 
-## Documentation and rollout/recovery
-
-<Documentation impact, rollback, QA/manual scenarios>
-
-## Decisions and risks
-
-<Open decisions, constraints, unresolved risks and proposed exceptions>
-
-## Review and implementation handoff
-
-Spec PR or fast review draft: <URL when applicable>
-Review reference: <unset until reviewed>
-Merge reference/revision: <unset until merged>
-Local spec matches approved revision: <strict reviewed merge or fast owner-approved commit>
+Local spec: `.nda-harness/tasks/<task-id>/spec.md`
+Promoted documentation path (optional): <repository path or none>
+Review and approval records: <task-state artifacts; never fabricated here>
 Next action: <permitted workflow action>
 
-The issue owns intent. This document does not grant approval; feature
-implementation requires matching local content and verified strict review/merge
-or authenticated target-branch fast opt-in with exact owner sign-off. In fast
-mode record the target, issue fingerprint, approval comment and approved commit.
-Bug fixes restoring established intent follow workflow.md: sync the related
-spec and regression case with the fix before completion and human review,
-without a separate upfront spec PR.
+The spec is the engineering contract. The reviewed document may be copied into
+repository documentation when it has long-term value; private intent, reviews,
+plans, verification logs and state must never be committed.

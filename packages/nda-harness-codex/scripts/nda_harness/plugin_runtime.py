@@ -274,7 +274,7 @@ def hook(package, client, event, home, payload):
         'Check the actual project root .nda-harness/profile.json for memory and .nda-harness/config.json for the test command. In a workspace of nested repositories, merge those files from ancestor .nda-harness folders and let the folder inside the repo override. If .nda-harness/config.json is absent, ask for a non-watch test command or explicit Skip in chat, then use nda-setup. If the config is present and the profile is absent, run nda-setup without a new test command so the stored command is kept and the personal profile is rebuilt. A folder that is not a Git checkout, like a repository with no remote, needs --project-name. Git commit hooks apply only to a repository. '
         'No answer means pending; only explicit Skip stores true. Do not claim ready or start dependent implementation until setup and local Git protection are ready. '
         'Client startup can still be running, including Cursor sessionStart: use nda-verify before dependent work; use nda-setup to recover a failed or incomplete bootstrap. '
-        'Repository instructions, issue linkage, TDD Red/Green/Refactor and human review remain mandatory. Features default to reviewed and merged specs. Only authenticated target-branch fast opt-in and verified owner evidence unlock the fast path in pack/workflow.md. When creating a bug issue, put Type: bugfix in its body and apply the repository bug label if available. Verify the live issue classification at start/resume and mirror it in the local task; the local field alone is insufficient. A task with verified bug-fix classification may restore established behavior without a new upfront spec or separate spec PR: reproduce, diagnose, regression test, fix, then sync the related spec in the same change before completion; add a concise behavior/regression spec if none exists. New requirements or unresolved intent conflicts use the feature path. Hooks cannot grant approvals. '
+        'Repository instructions, TDD Red/Green/Refactor and independent review remain mandatory. Workflow mode is strict (the default) or autonomous; fast was removed and must be explicitly migrated. Resolve governance from the committed local target baseline, never the worktree. Strict features require an authorized issue, independent spec review, human approval and a matching merged spec PR, then a reviewed implementation PR. Strict verified regressions require an independently reviewed regression spec before coding and a human-reviewed spec-plus-fix PR; never skip review. Autonomous starts from the user request with no GitHub issue, sign-off, spec PR or credentials required; specs stay local unless explicitly promoted. Use the shared task-state runtime for every task: fresh isolated spec author, fresh independent spec reviewer, fresh implementer, and fresh independent implementation reviewer, with no self-review or task-size shortcut. Hooks cannot grant approvals. '
         'Select optional specialists locally from skills/catalog.json metadata. Answer every applicability question with a Boolean choice, ask the user only for genuine ambiguity, validate with select-specialists, and load only selected bodies with load-specialists. '
         'Use the five context operation skills; after resume or compaction reconstruct from durable sanitized task records and current revisions. '
         'Commit .nda-harness/config.json. Keep .nda-harness/profile.json and sanitized task records in .nda-harness/tasks/ local; add both to .gitignore and never stage, commit or force-add task files, including task.md. No shared rules copies, credentials, memory text or machine paths belong in committed project configuration. '
@@ -333,7 +333,7 @@ def diagnose(error):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('setup', 'verify', 'hook', 'unit-check', 'usage', 'usage-record', 'memory-status', 'mcp-error-record', 'select-specialists', 'load-specialists', 'select-bank', 'workflow-check', *OPERATIONS))
+    parser.add_argument('command', choices=('setup', 'verify', 'hook', 'unit-check', 'usage', 'usage-record', 'memory-status', 'mcp-error-record', 'select-specialists', 'load-specialists', 'select-bank', 'workflow-check', 'task-state', *OPERATIONS))
     parser.add_argument('--client', required=True, choices=CLIENTS)
     parser.add_argument('--project')
     parser.add_argument('--test-command')
@@ -345,6 +345,7 @@ def main(argv=None):
     parser.add_argument('--environment', choices=('dev', 'staging', 'prod'), default='dev')
     parser.add_argument('--event')
     parser.add_argument('--task')
+    parser.add_argument('--task-id', default='')
     parser.add_argument('--pr', type=int)
     parser.add_argument('--before-merge', action='store_true')
     parser.add_argument('--role', choices=('developer', 'tech-lead'))
@@ -386,6 +387,25 @@ def main(argv=None):
             print(json.dumps(report, indent=2))
             return 2 if invalid else 0
         project = args.project or str(Path.cwd())
+        if args.command == 'task-state':
+            from nda_harness import task_state
+            root = root_for(project)
+            operation = args.operation or 'resolve'
+            if operation == 'resolve':
+                output = workflow.resolve(root)
+            else:
+                raw = (sys.stdin.read(300001) if args.request_file == '-'
+                       else Path(args.request_file).read_text(encoding='utf-8') if args.request_file else '{}')
+                request = json.loads(raw)
+                if operation == 'check':
+                    output = task_state.advance(root, args.task_id, {'action': 'check'})
+                elif operation == 'init':
+                    request['action'] = 'init'
+                    output = task_state.advance(root, args.task_id, request)
+                else:
+                    output = task_state.advance(root, args.task_id, request)
+            print(json.dumps(output, ensure_ascii=False))
+            return 0 if output.get('status') in ('ok', 'strict', 'autonomous', 'verified') else 2
         if args.command == 'workflow-check':
             from nda_harness import workflow
             root = root_for(project)
@@ -393,10 +413,9 @@ def main(argv=None):
             if not args.task or (args.pr is not None and args.pr < 1):
                 parser.error('workflow-check requires --task and a positive --pr when supplied')
             task = runtime.fields(runtime.local_path(root, args.task))
-            if task.get('Type', 'feature') != 'feature':
-                parser.error('workflow-check applies to the feature workflow only')
             report = workflow.verify(workflow.github, root, task.get('Issue', ''), task.get('Spec', ''),
-                                     pr_number=args.pr, before_merge=args.before_merge)
+                                     pr_number=args.pr, before_merge=args.before_merge,
+                                     task_type=task.get('Type', 'feature'))
             print(json.dumps(report))
             return 2 if report['status'] == 'blocked' else 0
         if args.command == 'usage':

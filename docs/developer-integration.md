@@ -21,12 +21,15 @@ Use nda-verify before dependent work, especially during Cursor asynchronous star
 Trust/installing/failed/pending states never imply ready. Use nda-setup to recover.
 Verification does not repair, run tests or access memory content.
 
-Read full packaged policy/workflow and applicable repo instructions. Developer work
-needs the authorized tech-lead issue and a matching, approved developer spec before
-behavior-change implementation. Strict mode requires a spec merge. The authenticated
-target branch can [opt into fast mode](../pack/workflow.md#fast-feature-path) with
-revision-bound owner sign-off instead. The owner can explicitly authorize exceptions.
-Hooks never authenticate roles or grant approvals.
+Read full packaged policy/workflow and applicable repo instructions. Workflow mode
+is strict (default) or autonomous; fast was removed and requires explicit migration.
+Resolve governance from the committed local target baseline, never worktree edits.
+Strict features require the authorized issue and matching human-approved merged spec;
+strict regressions require independently reviewed regression spec before coding and
+spec plus fix together for human review. Autonomous starts from the user request with
+no issue, sign-off, spec PR or GitHub credentials. Every task uses isolated spec
+author, fresh reviewer, implementer and implementation reviewer. Hooks never
+authenticate roles or grant approvals.
 
 Use task-prepare with an explicit task record, role and stage, then focused unit
 Red → Green → Refactor and human review. Use context-refresh after relevant changes

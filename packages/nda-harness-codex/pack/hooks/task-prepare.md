@@ -9,7 +9,7 @@ registration is not claimed or installed in this phase.
 
 ## Implementation and registration
 
-Requires explicit role and developer task selection. Specification drafting is allowed before approval. Feature implementation requires a local spec and independent live issue and workflow checks by the agent: reviewed merge in strict mode or verified owner sign-off in authenticated fast mode. An issue-linked task with `Type: bugfix` follows workflow.md: reproduce, diagnose, regression test, fix, then sync the related spec in the same change before completion and human review. No separate upfront spec PR is required; add a concise behavior/regression spec if none exists. New requirements or unresolved intent conflicts use the feature path.
+Requires an explicitly selected task and role. Specification drafting is allowed before approval. Resolve governance from the committed local target baseline (strict or autonomous; fast was removed). Every task uses fresh isolated spec author, spec reviewer, implementer and implementation reviewer with no task-size shortcut. Strict features require independent spec review plus human-approved matching merged spec PR before coding and a human-reviewed implementation PR. Strict regressions require independently reviewed regression spec before coding and spec plus fix together in one PR; verify live issue classification. Autonomous starts from user intent with no GitHub issue, sign-off, spec PR or credentials; deliver locally unless asked to publish. Shared durable artifacts and blockers live under `.nda-harness/tasks/<task-id>/`; metadata never grants approval.
 
 Source: `hooks/pre-commit` plus `scripts/unit_check.py` for H-01;
 `scripts/prepare-context` plus `scripts/context_runtime.py` for H-02–H-06.
