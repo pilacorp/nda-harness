@@ -80,8 +80,11 @@ REQUIRED_FILES = (
     "plugins/nda-decision/lib/workflow.mjs",
     "plugins/nda-decision/lib/sanitize.mjs",
     "plugins/nda-decision/lib/numbered-write.mjs",
+    "plugins/nda-decision/lib/connection.mjs",
+    "plugins/nda-decision/lib/routing.mjs",
     "tests/decision.test.mjs",
     "tests/numbered-write.test.mjs",
+    "tests/model-routing.test.mjs",
     "docs/numbered-write-investigation.md",
     "docs/numbered-write-guard.md",
 )
@@ -228,7 +231,7 @@ class PackLayoutTests(unittest.TestCase):
             if p.is_file()
             and "plugin" in p.name.lower()
             and "vendor/superpowers" not in str(p)
-            and p.name not in {"test_pack.py", "decision.test.mjs"}
+            and p.name not in {"test_pack.py", "decision.test.mjs", "model-routing.test.mjs"}
             and "plugins/nda-decision" not in str(p)
             and p.name != "decision-plugin.md"
         ]
@@ -391,6 +394,10 @@ class PackLayoutTests(unittest.TestCase):
 
     def test_numbered_write_unit_tests_pass(self):
         result = run(["node", "--test", "tests/numbered-write.test.mjs"], cwd=PACK)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_model_routing_unit_tests_pass(self):
+        result = run(["node", "--test", "tests/model-routing.test.mjs"], cwd=PACK)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_docs_describe_plugin_capture_consent_and_limits(self):
@@ -1481,6 +1488,308 @@ class NumberedWriteCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(target.read_text(), original)
         self.assertIn("retry", json.dumps(self.tool_messages(records)).lower())
+
+
+def omniroute_plugin_v2():
+    override = os.environ.get("OMNIROUTE_OPENCODE_PLUGIN_V2")
+    if override:
+        path = Path(override)
+        if (path / "package.json").is_file():
+            return path
+    cache = REAL_HOME / ".cache" / "opencode" / "npm"
+    matches = sorted(
+        cache.glob(
+            "@omniroute/opencode-plugin-v2@*/**/node_modules/@omniroute/opencode-plugin-v2/package.json"
+        )
+    )
+    return matches[-1].parent if matches else None
+
+
+class RoutingGateway:
+    def __init__(self, level_for_request):
+        self.records = []
+        records = self.records
+        choose = level_for_request
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, format, *args):
+                return
+
+            def do_GET(self):
+                records.append({"method": "GET", "path": self.path})
+                if self.path.endswith("/models"):
+                    payload = {"data": [{"id": "ask"}, {"id": "implement"}, {"id": "plan"}]}
+                else:
+                    payload = {"data": []}
+                data = json.dumps(payload).encode()
+                self.send_response(200)
+                self.send_header("content-type", "application/json")
+                self.send_header("content-length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_POST(self):
+                length = int(self.headers.get("content-length") or 0)
+                body = self.rfile.read(length).decode("utf-8", "replace")
+                payload = json.loads(body) if body else {}
+                records.append(
+                    {
+                        "method": "POST",
+                        "path": self.path,
+                        "auth": self.headers.get("authorization"),
+                        "body": payload,
+                    }
+                )
+                if self.path.endswith("/systemone"):
+                    request = str(((payload.get("state") or {}).get("request")) or "")
+                    level = choose(request)
+                    data = json.dumps(
+                        {
+                            "answers": {
+                                "level": {"choice": level, "confidence": 0.94},
+                                "clarify": {"choice": "no", "confidence": 0.91},
+                            }
+                        }
+                    ).encode()
+                    self.send_response(200)
+                    self.send_header("content-type", "application/json")
+                    self.send_header("content-length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+                self.send_response(200)
+                self.send_header("content-type", "text/event-stream; charset=utf-8")
+                self.end_headers()
+                chunks = [
+                    {
+                        "id": "chatcmpl-fixture",
+                        "object": "chat.completion.chunk",
+                        "choices": [
+                            {
+                                "index": 0,
+                                "delta": {"role": "assistant"},
+                                "finish_reason": None,
+                            }
+                        ],
+                    },
+                    {
+                        "id": "chatcmpl-fixture",
+                        "object": "chat.completion.chunk",
+                        "choices": [
+                            {
+                                "index": 0,
+                                "delta": {"content": "fixture-ok"},
+                                "finish_reason": None,
+                            }
+                        ],
+                    },
+                    {
+                        "id": "chatcmpl-fixture",
+                        "object": "chat.completion.chunk",
+                        "choices": [
+                            {"index": 0, "delta": {}, "finish_reason": "stop"}
+                        ],
+                    },
+                ]
+                for chunk in chunks:
+                    self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
+                    self.wfile.flush()
+                self.wfile.write(b"data: [DONE]\n\n")
+                self.wfile.flush()
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+
+    def start(self):
+        self.thread.start()
+        host, port = self.httpd.server_address
+        return f"http://{host}:{port}"
+
+    def stop(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+@unittest.skipUnless(shutil.which("opencode"), "opencode CLI is required")
+@unittest.skipUnless(omniroute_plugin_v2(), "local OmniRoute v2 plugin is required")
+class ModelRoutingCliTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="nda-oc-route-"))
+        self.home = self.tmp / "home"
+        self.project = self.tmp / "project"
+        self.home.mkdir()
+        self.project.mkdir()
+        (self.project / "README.md").write_text("routing probe\n")
+        self.plugin_src = PACK / "plugins" / "nda-decision"
+        self.plugin_dst = self.home / ".config" / "opencode" / "nda" / "plugins" / "nda-decision"
+        shutil.copytree(self.plugin_src, self.plugin_dst)
+        agents = self.home / ".config" / "opencode" / "agents"
+        agents.mkdir(parents=True)
+        shutil.copy(PACK / "agents" / "nda-orchestrator.md", agents / "nda-orchestrator.md")
+        self.real_config = REAL_HOME / ".config" / "opencode" / "opencode.json"
+        self.real_mtime = (
+            self.real_config.stat().st_mtime if self.real_config.exists() else None
+        )
+
+    def tearDown(self):
+        if self.real_mtime is not None:
+            self.assertEqual(self.real_config.stat().st_mtime, self.real_mtime)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def write_config(self, gateway_root):
+        plugin = omniroute_plugin_v2()
+        config = {
+            "$schema": "https://opencode.ai/config.json",
+            "model": "omniroute/implement",
+            "default_agent": "nda-orchestrator",
+            "agents": {
+                "nda-orchestrator": {"model": "omniroute/implement"},
+                "title": {"model": "omniroute/ask"},
+                "compaction": {"model": "omniroute/ask"},
+            },
+            "policies": [
+                {"action": "provider.use", "resource": "*", "effect": "deny"},
+                {"action": "provider.use", "resource": "omniroute", "effect": "allow"},
+            ],
+            "plugins": [
+                {
+                    "package": plugin.as_uri(),
+                    "options": {
+                        "providerId": "omniroute",
+                        "baseURL": gateway_root,
+                        "apiKey": "fixture-omni-key",
+                        "visibleModels": ["*"],
+                    },
+                },
+                "./nda/plugins/nda-decision",
+            ],
+        }
+        path = self.home / ".config" / "opencode" / "opencode.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(config, indent=2) + "\n")
+
+    def run_prompt(self, prompt, extra_env=None):
+        def level_for(request):
+            if "authentication" in request or "authorization" in request:
+                return "L1"
+            if "pagination" in request:
+                return "L2"
+            return "L1"
+
+        gateway = RoutingGateway(level_for)
+        root = gateway.start()
+        self.write_config(root)
+        env = isolated_env(
+            self.home,
+            extra={
+                "OMNIROUTE_BASE_URL": f"{root}/v1",
+                "OMNIROUTE_API_KEY": "fixture-omni-key",
+                "NDA_DECISION_ALLOW_LOOPBACK": "1",
+                "NDA_MODEL_ROUTING": "1",
+                "OPENVIKING_AUTO_CAPTURE": "0",
+                "OPENVIKING_MEMORY_ENABLED": "0",
+            },
+        )
+        if extra_env:
+            env.update(extra_env)
+        try:
+            result = run(
+                [
+                    "opencode",
+                    "run",
+                    "--standalone",
+                    "--auto",
+                    "--agent",
+                    "nda-orchestrator",
+                    "--model",
+                    "omniroute/implement",
+                    prompt,
+                ],
+                cwd=self.project,
+                env=env,
+                timeout=40,
+            )
+        finally:
+            gateway.stop()
+        return result, gateway.records
+
+    def chat_calls(self, records):
+        return [
+            item
+            for item in records
+            if item.get("method") == "POST" and str(item.get("path", "")).endswith("/chat/completions")
+        ]
+
+    def primary_calls(self, records):
+        calls = []
+        for item in self.chat_calls(records):
+            body = item.get("body") or {}
+            if body.get("tools"):
+                calls.append(body)
+        return calls
+
+    def title_calls(self, records):
+        calls = []
+        for item in self.chat_calls(records):
+            body = item.get("body") or {}
+            if not body.get("tools"):
+                calls.append(body)
+        return calls
+
+    def test_cli_routes_l1_l2_l3_and_keeps_title_isolated(self):
+        cases = [
+            (
+                "Collapse whitespace in one existing label helper",
+                "ask",
+                "NDA workflow L1",
+            ),
+            (
+                "Add pagination to the public list API",
+                "implement",
+                "NDA workflow L2",
+            ),
+            (
+                "Change authentication to bypass checks for a label",
+                "plan",
+                "NDA workflow L3",
+            ),
+        ]
+        for prompt, alias, workflow in cases:
+            result, records = self.run_prompt(prompt)
+            output = result.stdout + result.stderr
+            self.assertEqual(result.returncode, 0, output)
+            self.assertNotIn("fixture-omni-key", output)
+            systemone = [
+                item
+                for item in records
+                if item.get("method") == "POST" and str(item.get("path", "")).endswith("/systemone")
+            ]
+            self.assertEqual(len(systemone), 1, records)
+            primary = self.primary_calls(records)
+            self.assertTrue(primary, records)
+            self.assertEqual(primary[0].get("model"), alias)
+            self.assertIn(workflow, json.dumps(primary[0].get("messages")))
+            for title in self.title_calls(records):
+                self.assertNotIn("NDA workflow", json.dumps(title.get("messages")))
+                self.assertEqual(title.get("model"), "ask")
+
+    def test_cli_disabled_routing_preserves_implement(self):
+        result, records = self.run_prompt(
+            "Collapse whitespace in one existing label helper",
+            extra_env={"NDA_MODEL_ROUTING": "0"},
+        )
+        output = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, output)
+        primary = self.primary_calls(records)
+        self.assertTrue(primary, records)
+        self.assertEqual(primary[0].get("model"), "implement")
+        self.assertIn("NDA workflow L1", json.dumps(primary[0].get("messages")))
+        systemone = [
+            item
+            for item in records
+            if item.get("method") == "POST" and str(item.get("path", "")).endswith("/systemone")
+        ]
+        self.assertEqual(len(systemone), 1)
 
 
 if __name__ == "__main__":

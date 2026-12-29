@@ -660,6 +660,8 @@ describe("plugin files stay free of secrets", () => {
       "lib/workflow.mjs",
       "lib/sanitize.mjs",
       "lib/numbered-write.mjs",
+      "lib/connection.mjs",
+      "lib/routing.mjs",
       "package.json",
     ];
     for (const rel of files) {

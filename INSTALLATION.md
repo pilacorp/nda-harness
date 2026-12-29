@@ -296,6 +296,7 @@ remains active. The development skill provides workflow guidance.
 
 ```bash
 export NDA_DECISION_ENABLED=0
+export NDA_MODEL_ROUTING=0
 bash "$NDA_STAGE/opencode/scripts/setup.sh" --apply --home "$NDA_GO_HOME"
 opencode debug agents --standalone
 ```
@@ -328,7 +329,7 @@ Keep the server on loopback. Stop it with Ctrl+C when finished.
 In [Orca](https://orca.dev/docs/first-session), add the repository and select
 the worktree. Use **Settings → Agents → Refresh** to detect OpenCode. For a
 separate profile, choose **Blank Terminal**, restore the profile and capture
-settings, export `NDA_DECISION_ENABLED=0`, return to the worktree and start `opencode --standalone`. Confirm the
+settings, export `NDA_DECISION_ENABLED=0` and `NDA_MODEL_ROUTING=0`, return to the worktree and start `opencode --standalone`. Confirm the
 working directory and selected model. For a personal profile, the OpenCode
 launcher can be used if it inherits the same settings.
 
@@ -342,6 +343,7 @@ script or repository clone is required for this path.
 | OmniRoute OpenAI-compatible base URL | `https://omniroute-staging-7fc631a7.up.railway.app/v1` |
 | OmniRoute API key | Your OmniRoute user key, sent as `Authorization: Bearer <key>` |
 | Model ID | `implement` if listed for your key in `GET /v1/models` |
+| OpenCode request routing | Optional. Keep `nda-orchestrator` and `omniroute/implement`. Set `NDA_MODEL_ROUTING=1` only when `ask`, `implement`, and `plan` are listed. Direct Go models are not routed. Restart OpenCode after changing the server environment. |
 | OpenViking server URL | `https://openviking-staging.up.railway.app` |
 | OpenViking user key | Your OpenViking user key, sent as `X-API-Key: <key>` |
 

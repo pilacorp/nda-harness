@@ -113,7 +113,7 @@ Personal memory test across sessions, live only: in session A, state a synthetic
 
 Default agent: `nda-orchestrator`. Commands: `/develop`, `/review`, `/verify`. If slash commands are unavailable, paste the plain prompt from the command file.
 
-The `nda-decision` plugin classifies a new coding task on prompt admission and injects L1/L2/L3 instructions before the orchestrator model call. Missing classifier credentials fall back to L2, then the local risk floor. Disable with `NDA_DECISION_ENABLED=0`. The same plugin also guards OpenCode numbered reads and writes: a proven complete read is shown to the model as raw source, and a write that repeats the decorated `Read file` display is rejected with retry guidance. That guard stays on when classification is disabled. Details: `docs/decision-plugin.md` and `docs/numbered-write-guard.md`.
+The `nda-decision` plugin classifies a new coding task on prompt admission and injects L1/L2/L3 instructions before the orchestrator model call. Missing classifier credentials fall back to L2, then the local risk floor. Disable with `NDA_DECISION_ENABLED=0`. Request-level model routing is a separate opt-in: set `NDA_MODEL_ROUTING=1` in the OpenCode server environment, keep `nda-orchestrator` and `omniroute/implement` selected, and restart OpenCode. L1, L2, and L3 then use `omniroute/ask`, `omniroute/implement`, and `omniroute/plan` for that primary request only. Any other selected model is left unchanged. `NDA_MODEL_ROUTING=0` turns routing off and leaves classification running. These OmniRoute aliases are the live combo IDs used by T3 and Orca profiles. The pack provider still publishes `main` / `small` / `specialist`, and direct Go profiles keep their subscription model IDs. The same plugin also guards OpenCode numbered reads and writes: a proven complete read is shown to the model as raw source, and a write that repeats the decorated `Read file` display is rejected with retry guidance. That guard stays on when classification is disabled. Details: `docs/decision-plugin.md` and `docs/numbered-write-guard.md`.
 
 Roles: spec author, explorer, developer, independent reviewer. Reviewer inputs are intent, spec, diff, and test results. L1 does not require those children.
 
@@ -128,6 +128,7 @@ python3 -m unittest opencode.tests.test_pack -v
 python3 -m unittest example.test_normalize -v
 node --test opencode/tests/decision.test.mjs
 node --test opencode/tests/numbered-write.test.mjs
+node --test opencode/tests/model-routing.test.mjs
 ```
 
 Run the example command from `opencode/`.

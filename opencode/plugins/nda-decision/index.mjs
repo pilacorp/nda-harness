@@ -11,16 +11,19 @@ import {
   snapshotFromDisplay,
 } from "./lib/numbered-write.mjs";
 import { decide } from "./lib/policy.mjs";
+import {
+  aliasForLevel,
+  aliasIsAvailable,
+  decisionEnabled,
+  isRoutableSelection,
+  listLocalAliases,
+  modelRoutingEnabled,
+  routedModel,
+} from "./lib/routing.mjs";
 import { extractTask, shouldClassify } from "./lib/select.mjs";
 import { workflowInstructions } from "./lib/workflow.mjs";
 
 const METADATA_KEY = "nda-decision";
-
-function enabled(ctx) {
-  if (ctx?.options?.enabled === false) return false;
-  if (String(process.env.NDA_DECISION_ENABLED || "1") === "0") return false;
-  return true;
-}
 
 function sessionData(result) {
   if (!result || typeof result !== "object") return {};
@@ -46,7 +49,10 @@ const plugin = {
     const inflight = new Map();
     const readCache = createReadCache();
     const baseDir = ctx?.location?.directory || ctx?.location?.project?.directory || process.cwd();
-    const classifyOn = enabled(ctx);
+    const classifyOn = decisionEnabled(ctx);
+    const routingOn = modelRoutingEnabled(ctx);
+    let disposed = false;
+    let availableAliases;
 
     async function loadSession(sessionID) {
       if (!ctx?.session?.get || !sessionID) return {};
@@ -57,11 +63,46 @@ const plugin = {
       }
     }
 
+    async function waitForInflight(sessionID) {
+      for (;;) {
+        if (disposed || !sessionID) return;
+        const pending = inflight.get(sessionID);
+        if (!pending) return;
+        try {
+          await pending;
+        } catch {
+          // Classification failure still falls back through decide().
+        }
+        if (disposed) return;
+        if (inflight.get(sessionID) === pending || !inflight.has(sessionID)) return;
+      }
+    }
+
+    async function readDecision(sessionID) {
+      if (disposed || !sessionID || paused.has(sessionID)) return undefined;
+      await waitForInflight(sessionID);
+      if (disposed || paused.has(sessionID)) return undefined;
+      let decision = decisions.get(sessionID);
+      if (!decision && ctx?.storage?.get) {
+        try {
+          decision = await ctx.storage.get(`${METADATA_KEY}/${sessionID}`);
+        } catch {
+          decision = undefined;
+        }
+      }
+      if (disposed || paused.has(sessionID)) return undefined;
+      if (!decision || typeof decision !== "object") return undefined;
+      if (!aliasForLevel(decision.level)) return undefined;
+      return decision;
+    }
+
     async function classifyPrompt(event) {
+      if (disposed) return;
       const sessionID = event?.sessionID;
       const messageID = event?.messageID;
       const promptText = event?.prompt?.text || "";
       const info = await loadSession(sessionID);
+      if (disposed) return;
       const agent = info.agent || event?.agent || "";
       const parentID = info.parentID || info.parentId || "";
       const gate = shouldClassify({
@@ -106,7 +147,7 @@ const plugin = {
           strict,
           messageID,
         };
-        if (inflight.get(sessionID) !== run) return;
+        if (disposed || inflight.get(sessionID) !== run) return;
         decisions.set(sessionID, stored);
         if (ctx?.storage?.set) {
           try {
@@ -118,7 +159,7 @@ const plugin = {
         return stored;
       })();
       // T3 needs prompt admission before its provider startup deadline.
-      // Only the pre-model context hook should wait for the network.
+      // Model resolution and context share the pending classification.
       inflight.set(sessionID, run);
       const cleanup = () => {
         if (inflight.get(sessionID) === run) inflight.delete(sessionID);
@@ -128,27 +169,14 @@ const plugin = {
 
     async function injectContext(event) {
       const sessionID = event?.sessionID;
-      if (paused.has(sessionID)) return;
-      if (inflight.has(sessionID)) {
-        try {
-          await inflight.get(sessionID);
-        } catch {
-          // Classification failure still falls back through decide().
-        }
-      }
+      if (disposed || paused.has(sessionID)) return;
+      const decision = await readDecision(sessionID);
+      if (disposed || paused.has(sessionID) || !decision) return;
       const info = await loadSession(sessionID);
+      if (disposed || paused.has(sessionID)) return;
       if (info.parentID || info.parentId) return;
       const agent = event?.agent || info.agent || "";
       if (agent && agent !== "nda-orchestrator") return;
-      let decision = decisions.get(sessionID);
-      if (!decision && ctx?.storage?.get) {
-        try {
-          decision = await ctx.storage.get(`${METADATA_KEY}/${sessionID}`);
-        } catch {
-          decision = undefined;
-        }
-      }
-      if (!decision) return;
       const text = workflowInstructions(decision);
       if (!Array.isArray(event.system)) event.system = [];
       if (event.system.some((part) => part?.metadata?.[METADATA_KEY] === true)) return;
@@ -157,6 +185,30 @@ const plugin = {
         text,
         metadata: { [METADATA_KEY]: true },
       });
+    }
+
+    async function resolveRequestModel(event) {
+      if (disposed || !routingOn) return;
+      if (event?.kind !== "primary") return;
+      if (!isRoutableSelection(event?.model)) return;
+      const sessionID = event?.sessionID;
+      if (!sessionID) return;
+      const info = await loadSession(sessionID);
+      if (disposed) return;
+      const parentID = info.parentID || info.parentId || "";
+      const agent = event?.agent || info.agent || "";
+      if (!agent || parentID || agent !== "nda-orchestrator") return;
+      if (info.agent && info.agent !== "nda-orchestrator") return;
+      const decision = await readDecision(sessionID);
+      if (disposed || paused.has(sessionID) || !decision) return;
+      const alias = aliasForLevel(decision.level);
+      if (!alias || alias === event.model.id) return;
+      if (!aliasIsAvailable(availableAliases, alias)) {
+        logSafe({ event: "route-skip", reason: "missing-alias", alias });
+        return;
+      }
+      // OpenCode 2.5.1 applies a replaced model object; mutating id in place does not.
+      event.model = routedModel(alias);
     }
 
     async function rememberRead(event) {
@@ -208,18 +260,43 @@ const plugin = {
       }
     }
 
+    if (routingOn) {
+      availableAliases = await listLocalAliases(ctx);
+      if (availableAliases) {
+        const missing = ["ask", "implement", "plan"].filter((id) => !availableAliases.has(id));
+        if (missing.length) logSafe({ event: "route-setup", reason: "missing-alias", missing });
+      }
+    }
+
     const registrations = [];
+    async function register(domain, name, handler) {
+      if (!domain?.hook) return;
+      try {
+        registrations.push(await domain.hook(name, handler));
+      } catch (error) {
+        if (name !== "experimental.model.resolve") throw error;
+        logSafe({ event: "hook-skip", reason: "unsupported", name });
+      }
+    }
+
     if (ctx?.tool?.hook) {
-      registrations.push(await ctx.tool.hook("execute.before", guardWrite));
-      registrations.push(await ctx.tool.hook("execute.after", rememberRead));
+      await register(ctx.tool, "execute.before", guardWrite);
+      await register(ctx.tool, "execute.after", rememberRead);
     }
     if (classifyOn && ctx?.session?.hook) {
-      registrations.push(await ctx.session.hook("prompt", classifyPrompt));
-      registrations.push(await ctx.session.hook("context", injectContext));
+      await register(ctx.session, "prompt", classifyPrompt);
+      await register(ctx.session, "context", injectContext);
+      if (routingOn) {
+        await register(ctx.session, "experimental.model.resolve", resolveRequestModel);
+      }
     }
 
     return async () => {
+      disposed = true;
       readCache.clear();
+      decisions.clear();
+      inflight.clear();
+      paused.clear();
       for (const registration of registrations) {
         if (registration && typeof registration.dispose === "function") {
           await registration.dispose();
