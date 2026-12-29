@@ -1,0 +1,53 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "omniroute/main",
+  "default_agent": "nda-orchestrator",
+  "providers": {
+    "omniroute": {
+      "name": "OmniRoute",
+      "env": ["OMNIROUTE_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "{env:OMNIROUTE_BASE_URL}"
+      },
+      "models": {
+        "main": {
+          "name": "OmniRoute main",
+          "modelID": "{env:OMNIROUTE_MODEL_MAIN}"
+        },
+        "small": {
+          "name": "OmniRoute small",
+          "modelID": "{env:OMNIROUTE_MODEL_SMALL}"
+        },
+        "specialist": {
+          "name": "OmniRoute specialist",
+          "modelID": "{env:OMNIROUTE_MODEL_SPECIALIST}"
+        }
+      }
+    }
+  },
+  "agents": {
+    "title": { "model": "omniroute/small" },
+    "compaction": { "model": "omniroute/small" },
+    "summary": { "model": "omniroute/small" }
+  },
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "omniroute", "effect": "allow" }
+  ],
+  "permissions": [
+    { "action": "openviking_remember", "resource": "*", "effect": "deny" },
+    { "action": "openviking_write", "resource": "*", "effect": "deny" },
+    { "action": "openviking_rm", "resource": "*", "effect": "deny" },
+    { "action": "openviking_edit", "resource": "*", "effect": "deny" },
+    { "action": "openviking_mv", "resource": "*", "effect": "deny" },
+    { "action": "openviking_add_resource", "resource": "*", "effect": "deny" },
+    { "action": "openviking_add_skill", "resource": "*", "effect": "deny" },
+    { "action": "openviking_download", "resource": "*", "effect": "deny" }
+  ],
+  "plugins": [
+    "@openviking/opencode-plugin@2026.12.25",
+    "./nda/plugins/nda-decision"
+  ],
+  "skills": []
+}
