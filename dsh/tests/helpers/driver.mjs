@@ -9,18 +9,67 @@ export const inject = ["llm", "agents", "tools"];
 
 const text = (content) => (content || []).map((part) => part.text ?? (part.type === "tool-call" ? `[call ${part.name}]` : "")).join("\n");
 
+function catalogModels(catalog) {
+  if (!catalog?.models) return [];
+  return Object.entries(catalog.models).map(([id, meta]) => ({ id, ...(meta || {}) }));
+}
+
 export function apply(ctx, config) {
   const scenario = JSON.parse(readFileSync(config.scenario, "utf8"));
-  const report = { requests: [], events: [], steps: [], errors: [] };
+  const report = { requests: [], events: [], steps: [], errors: [], selections: [] };
   const scripts = new Map();
+  const barriers = new Map();
   let counter = 0;
+  let hold = scenario.hold === true;
 
-  const scriptFor = (sessionId) => {
-    for (const [pattern, queue] of scripts) if (String(sessionId).includes(pattern)) return queue;
+  const scriptFor = (sessionId, messages = []) => {
+    const blob = `${sessionId}\n${(messages || []).map((item) => text(item.content)).join("\n")}`;
+    for (const [pattern, queue] of scripts) if (blob.includes(pattern)) return queue;
     return [];
   };
 
+  const waitBarrier = (name) => new Promise((resolve) => {
+    if (!name) return resolve();
+    const current = barriers.get(name) || { waiting: [], released: false };
+    barriers.set(name, current);
+    if (current.released) return resolve();
+    current.waiting.push(resolve);
+  });
+
+  const releaseBarrier = (name) => {
+    const current = barriers.get(name) || { waiting: [], released: false };
+    current.released = true;
+    barriers.set(name, current);
+    for (const resolve of current.waiting.splice(0)) resolve();
+  };
+
   class Fixture extends LlmAdapter {
+    constructor(models = {}, options = {}) {
+      super();
+      this.models = models;
+      this.omitContext = options.omitContext === true;
+    }
+
+    async listModels(provider) {
+      return catalogModels({ models: this.models }).map((model) => ({
+        provider,
+        id: model.id,
+        name: model.id,
+        ...(model.inputModalities ? { inputModalities: model.inputModalities } : {}),
+      }));
+    }
+
+    async resolveModel(provider, model) {
+      const meta = this.models[model] || {};
+      const info = { provider, id: model, name: model };
+      if (!this.omitContext && Number.isInteger(meta.contextWindow) && meta.contextWindow > 0) {
+        info.context = { contextWindow: meta.contextWindow };
+      }
+      if (meta.inputModalities) info.inputModalities = meta.inputModalities;
+      if (meta.reasoning) info.reasoning = meta.reasoning;
+      return info;
+    }
+
     async *stream(options) {
       const id = ++counter;
       if (!options.purpose) {
@@ -28,11 +77,13 @@ export function apply(ctx, config) {
           sessionId: options.sessionId,
           provider: options.provider,
           model: options.model,
+          reasoningEffort: options.reasoningEffort,
           tools: (options.tools || []).map((tool) => tool.name),
           messages: options.messages.map((m) => ({ role: m.role, source: m.source?.kind, text: text(m.content) })),
         });
       }
-      const next = options.purpose ? undefined : scriptFor(options.sessionId).shift();
+      const next = options.purpose ? undefined : scriptFor(options.sessionId, options.messages).shift();
+      if (hold || next?.hold) await waitBarrier(next?.barrier || "hold");
       if (next?.fail) {
         yield { type: "finish", reason: { kind: "error", failure: { message: "fixture failure", code: "FIXTURE" } } };
         return;
@@ -57,7 +108,21 @@ export function apply(ctx, config) {
       yield { type: "finish", reason: { kind: calls.length ? "tool-calls" : "stop" } };
     }
   }
-  ctx.llm.registerAdapter(["fixture"], new Fixture());
+  const fixtureModels = {
+    "fixture-model": { contextWindow: 128000, inputModalities: ["text"] },
+    ...(scenario.models || {}),
+  };
+  ctx.llm.registerAdapter(["fixture"], new Fixture(fixtureModels, { omitContext: scenario.omitContext === true }));
+  if (scenario.catalog?.provider) {
+    ctx.llm.registerAdapter([scenario.catalog.provider], new Fixture(scenario.catalog.models || {}, {
+      omitContext: scenario.catalog.omitContext === true,
+    }));
+  }
+  for (const extra of scenario.providers || []) {
+    ctx.llm.registerAdapter([extra.provider], new Fixture(extra.models || {}, {
+      omitContext: extra.omitContext === true,
+    }));
+  }
 
   const event = (type, data = {}) => report.events.push({ type, ...data });
   ctx.on("agent/created", ({ agent, source }) => { event("agent/created", { id: agent.session.id, source, header: agent.session.header }); });
@@ -75,9 +140,12 @@ export function apply(ctx, config) {
   ctx.on("tools/result", (exec, result) => {
     event("tools/result", { id: exec.agent?.session.id, name: exec.name, isError: result.isError, text: text(result.content), value: result.value });
   });
-  ctx.on("subagent/start", (info) => event("subagent/start", { id: info.id, parent: info.parentSessionId, provider: info.provider }));
-  ctx.on("subagent/end", (info) => event("subagent/end", { id: info.id, stopReason: info.stopReason }));
+  ctx.on("subagent/start", (info) => event("subagent/start", { id: info.id, parent: info.parentSessionId, provider: info.provider, at: Date.now() }));
+  ctx.on("subagent/end", (info) => event("subagent/end", { id: info.id, stopReason: info.stopReason, at: Date.now() }));
   ctx.on("agent/error", ({ agent, error }) => report.errors.push({ id: agent.session.id, error: String(error?.message || error) }));
+  ctx.on("agent/status", ({ agent, status }) => {
+    if (status === "idle") report.selections.push({ id: agent.session.id, selection: agent.model.current() });
+  });
 
   const entry = () => [...ctx.get("loader").entries()].find((item) => item.options.id === "nda-harness");
   const inventory = async (agent) => {
@@ -118,23 +186,76 @@ export function apply(ctx, config) {
         const agent = handles.get(step.session || "main")?.agent;
         if (step.op === "open") {
           const preset = (await presets.resolve(step.preset)).id;
-          const sessionId = `fixture-${step.session || "main"}-${process.pid}`;
+          const sessionId = step.sessionId || `fixture-${step.session || "main"}-${process.pid}`;
           handles.set(step.session || "main", await ctx.agents.create({
             sessionId,
             meta: { cwd: process.cwd(), agentPreset: preset },
-            agentOptions: { provider: "fixture", model: "fixture-model" },
+            agentOptions: {
+              provider: step.provider || scenario.provider || "fixture",
+              model: step.model || scenario.model || "fixture-model",
+              ...(step.reasoningEffort || scenario.reasoningEffort ? { reasoningEffort: step.reasoningEffort || scenario.reasoningEffort } : {}),
+            },
             setup: async (agentCtx) => { installModelSelection(agentCtx); await presets.mount(agentCtx, preset); },
           }));
+          out.sessionId = sessionId;
         } else if (step.op === "inventory") {
           Object.assign(out, await inventory(agent));
         } else if (step.op === "prompt") {
           if (step.inject) agent.inject(createUserMessage({ content: [{ type: "text", text: step.inject }], source: { kind: "plugin:openviking-memory", form: "recall" } }));
           agent.followup(createUserMessage({ content: [{ type: "text", text: step.text }], source: { kind: "user" } }));
           await settle(agent);
+          out.selection = agent.model.current();
+        } else if (step.op === "prompt-async") {
+          agent.followup(createUserMessage({ content: [{ type: "text", text: step.text }], source: { kind: "user" } }));
+        } else if (step.op === "queue") {
+          agent.followup(createUserMessage({ content: [{ type: "text", text: step.text }], source: { kind: "user" } }));
+        } else if (step.op === "steer") {
+          agent.steer(createUserMessage({ content: [{ type: "text", text: step.text }], source: { kind: "user" } }));
+        } else if (step.op === "wait-request") {
+          const want = step.count || 1;
+          const started = Date.now();
+          while (report.requests.filter((item) => !step.session || String(item.sessionId).includes(step.session === "main" ? "fixture-main" : step.session)).length < want) {
+            if (Date.now() - started > (step.timeoutMs || 15_000)) throw new Error(`timed out waiting for ${want} model requests`);
+            await new Promise((resolve) => setTimeout(resolve, 20));
+          }
+        } else if (step.op === "wait-idle") {
+          await settle(agent);
+          out.selection = agent.model.current();
+        } else if (step.op === "release") {
+          hold = false;
+          releaseBarrier(step.barrier || "hold");
+        } else if (step.op === "select") {
+          agent.model.select({ provider: step.provider, model: step.model, ...(step.reasoningEffort ? { reasoningEffort: step.reasoningEffort } : {}) });
+          out.selection = agent.model.current();
+        } else if (step.op === "snapshot") {
+          out.selection = agent.model.current();
+          out.status = agent.status;
+        } else if (step.op === "cancel") {
+          agent.cancel({ kind: "user" });
+          if (step.wait !== false) await settle(agent).catch(() => {});
+        } else if (step.op === "discard") {
+          const pending = [...agent.inbox.nextTurn, ...agent.inbox.nextStep];
+          const target = pending.find((message) => !step.text || text(message.content).includes(step.text));
+          out.removed = target ? agent.inbox.remove(target.id) : false;
+        } else if (step.op === "resume") {
+          const current = handles.get(step.session || "main");
+          const sessionId = current.agent.session.id;
+          const preset = current.agent.session.header.agentPreset;
+          await current.dispose();
+          handles.set(step.session || "main", await ctx.agents.resume({
+            resumeSessionId: sessionId,
+            agentOptions: {
+              provider: step.provider || scenario.provider || "fixture",
+              model: step.model || scenario.model || "fixture-model",
+            },
+            setup: async (agentCtx) => { installModelSelection(agentCtx); await presets.mount(agentCtx, preset); },
+          }));
+          out.selection = handles.get(step.session || "main").agent.model.current();
         } else if (step.op === "command") {
           const execution = await ctx.get("commands").execute(agent, step.line, [], new AbortController().signal);
           out.result = execution?.result ?? null;
           await settle(agent);
+          out.selection = agent.model.current();
         } else if (step.op === "tool") {
           const batch = await ctx.tools.execute({
             agent,

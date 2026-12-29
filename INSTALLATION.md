@@ -487,7 +487,8 @@ clients. Restart the affected client and confirm its model provider is unchanged
 ## NDA Harness for DSH
 
 The [DSH plugin](dsh/README.md) adds the NDA workflow to a DSH 0.4.0-rc.1 profile.
-It keeps the current model provider and does not install OpenViking.
+It keeps the current model provider unless model routing is opted in, and does not
+install OpenViking.
 
 1. Use a trusted checkout of this repository. Check `node --version`; DSH
    0.4.0-rc.1 needs Node.js 24.22.3 or newer.
@@ -499,11 +500,17 @@ It keeps the current model provider and does not install OpenViking.
      `node dsh/scripts/profile.mjs install --profile desktop --dsh "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"`.
 4. For remote classification, supply `OMNIROUTE_BASE_URL` and `OMNIROUTE_API_KEY`
    in the launch environment or `$DSH_HOME/.env`. Without them the plugin uses its
-   local fallback.
-5. Run `node dsh/scripts/profile.mjs diagnose --profile <profile>` with the same
+   local fallback. That classifier URL is separate from the coding-model provider.
+5. Optional model routing is off by default. To route eligible `omniroute/implement`
+   tasks to `ask` / `implement` / `plan`, set `NDA_MODEL_ROUTING=1` or
+   `modelRouting: true` on the `nda-harness` row, and confirm those aliases publish
+   a positive context window. `NDA_MODEL_ROUTING=0` forces routing off. Manual
+   models stay unchanged. This does not install Desktop or change provider URLs.
+6. Run `node dsh/scripts/profile.mjs diagnose --profile <profile>` with the same
    `--dsh` option. Expect `installed` and `enabled` to be `true`.
-6. Start a new session with the standard preset and confirm `/develop`, `/review`
-   and `/verify` are available.
+7. Start a new session with the standard preset and confirm `/develop`, `/review`
+   and `/verify` are available. To disable routing later, set `NDA_MODEL_ROUTING=0`
+   and restart DSH.
 
 For a lighter coding preset on macOS, use the optional
 [NDA Lite patch](dsh/examples/nda-lite.patch.yml). Quit DSH, back up the profile's

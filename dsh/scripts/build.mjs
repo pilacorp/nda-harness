@@ -14,7 +14,7 @@ export const ROLES = ["nda-orchestrator", "nda-spec-author", "nda-explorer", "nd
 export const COMMANDS = ["develop", "review", "verify"];
 export const TEMPLATES = ["spec.md", "plan.md", "task-report.md"];
 const RUNTIME_FILES = ["package.json", "index.mjs", "cordis.patch.yml", "icon.svg", "README.md", "locale/en.json"];
-const LIB_FILES = ["routing.mjs", "workflow.mjs", "tools.mjs"];
+const LIB_FILES = ["routing.mjs", "workflow.mjs", "tools.mjs", "coordinator.mjs", "schedule.mjs"];
 
 function readRegular(path) {
   const info = lstatSync(path);
@@ -49,9 +49,11 @@ const TRANSLATIONS = [
   [/in OpenCode\b/g, "in DeepSeek Harness"],
   [/the `nda-decision` plugin/g, "the NDA Harness plugin"],
   [/Parallel writers need separate T3 worktrees and disjoint scopes; otherwise write sequentially\./g,
-    "Write sequentially. The NDA plugin for DSH provides no worktree isolation."],
+    "On DSH, parallel writers may run in the same turn when each nda_delegate lists disjoint files. DSH provides no worktree isolation. If scopes overlap, are missing, or cannot be verified, write sequentially."],
   [/Parallel writers need separate T3 worktrees and disjoint scopes\./g,
-    "Parallel writers need separate worktrees and disjoint scopes."],
+    "On DSH, parallel writers may run together when each lists disjoint files. DSH provides no worktree isolation."],
+  [/If isolation is unavailable, write sequentially\./g,
+    "If scopes overlap, are missing, or cannot be verified, write sequentially."],
   [/OpenViking is optional and opt-in\. After the pack is applied, the official plugin recalls context and captures session turns, including tool output\./g,
     "OpenViking is optional and separate. NDA Harness installs no memory client. If the official OpenViking plugin is installed, it owns recall and any capture the user enabled."],
   [/OpenViking capture is opt-in through pack apply\./g,
@@ -61,10 +63,17 @@ const TRANSLATIONS = [
   [/Launch fresh subagents only when the selected workflow needs them\./g,
     "Launch fresh subagents with the `nda_delegate` tool only when the selected workflow needs them."],
   [/Launch a fresh `nda-reviewer`\./g, "Launch a fresh `nda-reviewer` with the `nda_delegate` tool."],
-  [/ask `nda-developer` once/g, "delegate once to `nda-developer` with `nda_delegate`"],
+  [/3\. Implement directly or ask `nda-developer` once\./g,
+    "3. Implement directly or delegate to one or more `nda-developer` children with `nda_delegate` when each lists disjoint files. Otherwise write sequentially. Keep at most three concurrent children."],
+  [/4\. Ask `nda-developer` to implement with Superpowers TDD\./g,
+    "4. Delegate to one or more `nda-developer` children with `nda_delegate` to implement disjoint file scopes with Superpowers TDD. Keep at most three concurrent children. If scopes overlap, are missing, or cannot be verified, write sequentially."],
+  [/ask `nda-developer` once/g, "delegate to one or more `nda-developer` children with `nda_delegate` when each lists disjoint files"],
+  [/Implement directly or delegate once\./g, "Implement directly, or delegate to one or more developers when each lists disjoint files. Otherwise write sequentially."],
+  [/L3: write a detailed spec and plan\. Use independent spec and code reviews\./g,
+    "L3: write a detailed spec and plan. Use independent spec and code reviews. Keep at most three concurrent children. Independent reads may run together. Freeze contracts before splitting writers."],
   [/Ask `nda-spec-author` for a spec/g, "Delegate to `nda-spec-author` with `nda_delegate` for a spec"],
   [/Start `nda-reviewer` on the spec/g, "Delegate the spec review to `nda-reviewer`"],
-  [/Ask `nda-developer` to implement/g, "Delegate to `nda-developer` to implement"],
+  [/Ask `nda-developer` to implement/g, "Delegate to one or more `nda-developer` children to implement disjoint file scopes"],
   [/For L2 and L3, write the final task report from `templates\/task-report\.md`\./g,
     "For L2 and L3, write the final task report from `templates/task-report.md` in the `nda-develop` skill directory."],
 ];

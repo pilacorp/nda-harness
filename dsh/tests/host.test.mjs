@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -206,6 +207,83 @@ test("the headless profile loads the bundle", { timeout: 300_000 }, async () => 
   assert.ok(first.tools.includes("nda_delegate"));
   assert.match(first.messages[0].text, /NDA role: nda-orchestrator/);
   assert.match(ndaMessages(first)[0].text, /NDA workflow L1/);
+});
+
+test("classification-only host loads conditional parallel writer instructions", () => {
+  assert.match(step(2).content, /disjoint/i);
+  assert.match(step(2).content, /nda_delegate/);
+  const [first] = requests("fixture-main");
+  assert.match(first.messages[0].text, /disjoint/i);
+  assert.match(first.messages[0].text, /no worktree isolation/i);
+});
+
+test("two disjoint developers from one parent overlap on the real host", { timeout: 300_000 }, async () => {
+  writeFileSync(join(profile.work, "pagination.js"), "export const page = 1;\n");
+  writeFileSync(join(profile.work, "csv.js"), "export const csv = 1;\n");
+  const result = await drive(profile, {
+    scripts: {
+      "fixture-main": [
+        { calls: [
+          { name: "nda_delegate", args: { role: "nda-developer", spec: "PAGINATION_SCOPE", constraints: "stay in pagination.js", files: ["pagination.js"] } },
+          { name: "nda_delegate", args: { role: "nda-developer", spec: "CSV_SCOPE", constraints: "stay in csv.js", files: ["csv.js"] } },
+        ] },
+        { text: "integrated pagination and csv" },
+      ],
+      PAGINATION_SCOPE: [
+        { hold: true, barrier: "writers", calls: [{ name: "write", args: { file_path: "pagination.js", content: "export const page = 2;\n" } }] },
+        { text: "pagination done" },
+      ],
+      CSV_SCOPE: [
+        { hold: true, barrier: "writers", calls: [{ name: "write", args: { file_path: "csv.js", content: "export const csv = 2;\n" } }] },
+        { text: "csv done" },
+      ],
+    },
+    steps: [
+      { op: "open" },
+      { op: "prompt-async", text: "Fix pagination and CSV independently" },
+      { op: "wait-request", count: 3, timeoutMs: 20_000 },
+      { op: "release", barrier: "writers" },
+      { op: "wait-idle" },
+    ],
+  });
+  const events = result.events.filter((item) => item.type.startsWith("subagent/"));
+  assert.deepEqual(events.map((item) => item.type), ["subagent/start", "subagent/start", "subagent/end", "subagent/end"]);
+  assert.equal(events[0].parent, events[1].parent);
+  assert.ok(Math.max(events[0].at, events[1].at) < Math.min(events[2].at, events[3].at));
+  assert.equal(readFileSync(join(profile.work, "pagination.js"), "utf8"), "export const page = 2;\n");
+  assert.equal(readFileSync(join(profile.work, "csv.js"), "utf8"), "export const csv = 2;\n");
+  execFileSync(process.execPath, ["--input-type=module", "-e", "import { page } from './pagination.js'; import { csv } from './csv.js'; if (page !== 2 || csv !== 2) process.exit(1);"], { cwd: profile.work });
+});
+
+test("overlapping developer files run sequentially on the real host", { timeout: 300_000 }, async () => {
+  writeFileSync(join(profile.work, "shared.js"), "export const shared = 1;\n");
+  const result = await drive(profile, {
+    scripts: {
+      "fixture-main": [
+        { calls: [
+          { name: "nda_delegate", args: { role: "nda-developer", spec: "SHARED_ONE", files: ["shared.js"] } },
+          { name: "nda_delegate", args: { role: "nda-developer", spec: "SHARED_TWO", files: ["./shared.js"] } },
+        ] },
+        { text: "shared done" },
+      ],
+      SHARED_ONE: [{ text: "first writer" }],
+      SHARED_TWO: [{ text: "second writer" }],
+    },
+    steps: [{ op: "open" }, { op: "prompt", text: "Update the shared helper twice" }],
+  });
+  const events = result.events.filter((item) => item.type.startsWith("subagent/"));
+  assert.deepEqual(events.map((item) => item.type), ["subagent/start", "subagent/end", "subagent/start", "subagent/end"]);
+});
+
+test("a Build request is classified on the host when only classification is enabled", { timeout: 300_000 }, async () => {
+  const before = jev.calls.length;
+  const result = await drive(profile, {
+    steps: [{ op: "open" }, { op: "prompt", text: "Build a working Node.js CommonJS order import utility" }],
+  });
+  assert.equal(jev.calls.length, before + 1);
+  assert.equal(jev.calls.at(-1).json.state.request, "Build a working Node.js CommonJS order import utility");
+  const injected = result.requests.find((item) => String(item.sessionId).includes("fixture-main"));
+  assert.equal(injected.messages.filter((m) => m.source === "nda-harness").length, 1);
 });
 
 test("NDA Lite starts two independent explorers before either finishes", async () => {

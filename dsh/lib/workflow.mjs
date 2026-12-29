@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isSensitive, sanitizeRequest } from "../core/sanitize.mjs";
 import { messageText } from "./routing.mjs";
+import { createScheduler, jobFor } from "./schedule.mjs";
 
 export const ASSETS = fileURLToPath(new URL("../assets/", import.meta.url));
 export const DELEGATE_TOOL = "nda_delegate";
@@ -149,13 +150,38 @@ function cleanField(value) {
   return text.length > MAX_FIELD ? `${text.slice(0, MAX_FIELD)}\n[truncated]` : text;
 }
 
+function listedFiles(files) {
+  if (files === undefined || files === "") return [];
+  if (!Array.isArray(files) || files.some((item) => typeof item !== "string")) {
+    throw new Error("nda-developer files must be a list of paths.");
+  }
+  return files.map((item) => cleanField(item)).filter(Boolean);
+}
+
+export function reviewEvidence(args = {}) {
+  return ["intent", "spec", "diff", "tests"].map((key) => cleanField(args[key])).join("\n");
+}
+
 export function buildHandoff(role, args = {}) {
   const fields = HANDOFFS[role];
   if (!fields) throw new Error(`role must be one of: ${CHILD_ROLES.join(", ")}`);
-  const extra = Object.keys(args).filter((key) => key !== "role" && key !== "description" && !fields.includes(key) && args[key] !== undefined && args[key] !== "");
+  const allowed = new Set(["role", "description", ...fields]);
+  if (role === "nda-developer") allowed.add("files");
+  if (role === "nda-reviewer") allowed.add("phase");
+  const extra = Object.keys(args).filter((key) => !allowed.has(key) && args[key] !== undefined && args[key] !== "");
   if (extra.length) throw new Error(`${role} accepts only ${fields.join(", ")}; remove ${extra.join(", ")}.`);
+  if (role === "nda-reviewer" && args.phase !== undefined && args.phase !== "" && args.phase !== "spec" && args.phase !== "code") {
+    throw new Error("nda-reviewer phase must be spec or code.");
+  }
+  const source = { ...args };
+  if (role === "nda-developer") {
+    const files = listedFiles(args.files);
+    if (files.length) {
+      source.constraints = [cleanField(args.constraints), `Write scope:\n${files.join("\n")}`].filter(Boolean).join("\n\n");
+    }
+  }
   const parts = fields
-    .map((key) => [key, cleanField(args[key])])
+    .map((key) => [key, cleanField(source[key])])
     .filter(([, value]) => value)
     .map(([key, value]) => `## ${FIELD_LABELS[key]}\n${value}`);
   if (!parts.length) throw new Error(`${role} needs at least one of: ${fields.join(", ")}.`);
@@ -170,6 +196,8 @@ export function roleInstructions(assets, role, { delegation = true } = {}) {
     lines.push(delegation
       ? `Delegate with \`${DELEGATE_TOOL}\` (role: ${CHILD_ROLES.join(", ")}). It returns the child's final answer. Templates live in ${join(assets.root, "templates")}.`
       : "DSH subagents are unavailable in this profile. Do L1 work directly and report that independent review is unavailable.");
+    lines.push("L1 work stays in this session. For L2 and L3, list the files, contracts, inputs, dependencies and acceptance checks before writing. Prefer one response with several nda_delegate calls when at least two parts are independent. Keep at most three concurrent children on this parent. Independent reads may run together. Freeze contracts before splitting writers. Pass files with each developer call. Disjoint verified files may run together. Missing, overlapping, dependent or unverified scopes write sequentially. Keep shared files, lockfiles, integration and regression in the parent. If a child fails, inspect partial work and block dependents. Children cannot delegate. Declared-file locks are not a sandbox for arbitrary shell writes. DSH provides no worktree isolation.");
+    lines.push("L2 needs one independent code review. L3 needs a spec review and a code review. Pass phase as spec or code. Each phase allows two logical reviews in one user turn, including one recheck after a fix. Do not repeat the same evidence. A technical retry when a reviewer is unavailable does not consume a second logical review. Never invent a PASS or skip a remaining blocker.");
     lines.push("Superpowers skills keep their upstream wording. Map their tool names to the DSH equivalents: read, write, edit, glob, grep, bash, skill, todo_write, ask_user_question and nda_delegate.");
   } else if (role === "nda-spec-author") {
     lines.push(`Use the spec template at ${join(assets.root, "templates/spec.md")}.`);
@@ -275,7 +303,8 @@ export async function delegate(options) {
   throw new Error(`${role} failed (${reason}).${last.output ? `\nPartial output:\n${last.output}` : ""}`);
 }
 
-export function createDelegateTool({ subagents, roleFor }) {
+export function createDelegateTool({ subagents, roleFor, cwdFor, turnFor, scheduler } = {}) {
+  const owned = scheduler || createScheduler();
   const properties = {
     role: { type: "string", enum: CHILD_ROLES, description: "NDA child role to start in a fresh context." },
     description: { type: "string", description: "Short label for the delegated task." },
@@ -284,13 +313,25 @@ export function createDelegateTool({ subagents, roleFor }) {
     const users = CHILD_ROLES.filter((role) => HANDOFFS[role].includes(key));
     properties[key] = { type: "string", description: `${label}. Accepted by ${users.join(", ")}.` };
   }
+  properties.files = {
+    type: "array",
+    items: { type: "string" },
+    description: "Declared write paths for nda-developer. Omit to run that writer exclusively. Other roles must not pass files.",
+  };
+  properties.phase = {
+    type: "string",
+    enum: ["spec", "code"],
+    description: "Review stage for nda-reviewer. Use spec or code. Older calls may omit phase.",
+  };
   return {
     name: DELEGATE_TOOL,
     host: "independent",
     description: "Start an NDA child role in a fresh, isolated context and wait for its final answer. "
       + "Pass only that role's handoff fields: nda-spec-author (intent, decisions), nda-explorer (question), "
-      + "nda-developer (spec, constraints), nda-reviewer (intent, spec, diff, tests). "
-      + "Never include credentials, transcripts or memory. Independent calls in one response run in parallel.",
+      + "nda-developer (spec, constraints, optional files), nda-reviewer (intent, spec, diff, tests, optional phase). "
+      + "Never include credentials, transcripts or memory. Independent readers may overlap. "
+      + "Developers overlap only when files lists are present, verified and disjoint. "
+      + "Missing or overlapping write scopes run sequentially. At most three children run on one parent.",
     parameters: { type: "object", properties, required: ["role"], additionalProperties: false },
     output: {
       schema: {
@@ -307,11 +348,39 @@ export function createDelegateTool({ subagents, roleFor }) {
       render: (_args, value) => [{ type: "text", text: `${value.role} (${value.status}):\n${value.output}` }],
     },
     isConcurrencySafe: () => true,
+    scheduler: owned,
     async execute(args, exec) {
       const parent = exec.agent;
       if (!parent || roleFor(parent) !== ORCHESTRATOR) throw new Error(`${DELEGATE_TOOL} is available only to ${ORCHESTRATOR}.`);
       if (!args || typeof args !== "object") throw new Error("Expected an arguments object.");
-      return delegate({ subagents, parent, role: args.role, args, signal: exec.signal });
+      const parentId = String(parent.session?.id || "");
+      const cwd = cwdFor?.(exec) || parent.session?.header?.cwd || process.cwd();
+      const turn = turnFor?.(exec) ?? exec.turn ?? 0;
+      let admitted;
+      if (args.role === "nda-reviewer") {
+        admitted = owned.admitReview(parentId, turn, args.phase, reviewEvidence(args));
+        if (!admitted.ok && admitted.reason === "repeat") {
+          throw new Error("nda-reviewer cannot repeat the same evidence in this turn.");
+        }
+        if (!admitted.ok) {
+          return {
+            role: "nda-reviewer",
+            status: "blocked",
+            attempts: 0,
+            output: "Review budget exhausted for this stage in the current user turn. Remaining blockers are unresolved. Do not invent a PASS.",
+          };
+        }
+      }
+      let release;
+      try {
+        release = await owned.acquire(parentId, jobFor(args.role, args, cwd), exec.signal);
+        return await delegate({ subagents, parent, role: args.role, args, signal: exec.signal });
+      } catch (error) {
+        if (admitted?.ok && !release) owned.refundReview(parentId, turn, args.phase, reviewEvidence(args));
+        throw error;
+      } finally {
+        release?.();
+      }
     },
   };
 }

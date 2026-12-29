@@ -9,10 +9,11 @@ inference ran in that suite and nothing was installed into Desktop.
 
 | Command | Result |
 | --- | --- |
-| `python3 -m unittest opencode.tests.test_pack` (baseline) | 40 passed, 0 failed |
 | `node dsh/scripts/build.mjs` | Wrote `dsh/dist/nda-harness-dsh-0.1.0.tgz` |
-| `node --test dsh/tests/*.test.mjs` | 66 passed, 0 failed, 0 skipped |
-| `python3 -m unittest opencode.tests.test_pack` (after) | 40 passed, 0 failed |
+| `node --test dsh/tests/*.test.mjs` | 106 passed, 0 failed, 0 skipped |
+| `node --test opencode/tests/*.test.mjs` | 58 passed, 0 failed, 0 skipped |
+| `python3 -m unittest opencode.tests.test_pack` | 43 passed, 0 failed |
+| `git diff --check` | exit 0 |
 
 ## Host contract
 
@@ -22,12 +23,15 @@ Observed in `dsh/tests/host.test.mjs` and checked against the installed types.
 | --- | --- |
 | `agent/created` | `{ agent, source, signal }`. Serial. The listener returns `undefined`. |
 | `agent/inbox/inserted` | `{ agent, message }` |
-| `agent/inbox/claimed` | `{ agent, message, turn }`. Classification starts here. |
+| `agent/inbox/inserted` | `{ agent, message }`. With routing on, eligible prompts start speculative classification here and idle agents reserve `runMaintenance` synchronously. |
+| `agent/inbox/claimed` | `{ agent, message, turn }`. Classification-only mode starts here. Routing mode commits one decision and may call `agent.model.select()` before `model.current()`. |
+| `agent/inbox/discarded` | `{ agent, message }`. Dropped queued prompts cannot elevate a later task. |
 | `system-prompt/assemble` | Runs before `agent/pre-step`, so role text is a registered section. |
 | `agent/pre-step` | `{ agent, messages, turn, step, signal, modelSelection }` returns `{ kind: 'enter', messages }` or `{ kind: 'reject' }`. |
 | `tools/pre-execute` | `(exec, next)` returns `allow`, `deny`, `cancel` or `ask`. |
 | `tools/post-execute` | `(exec, result, next)` returns `accept` or `block`. |
 | `subagent/start`, `subagent/end` | `{ id, parentSessionId, provider }` and `stopReason`. |
+| `agent/status` | `{ agent, status }`. Routing restores the baseline on idle only while the plugin still owns the selection. |
 | `agent/disposed` | `{ agent }` |
 
 Sessions are identified by `agent.session.id` and messages by `message.id`. User input
@@ -49,7 +53,7 @@ services and imports no host modules at runtime.
 | S-03 | Unavailable reviewer | Retry once, then degraded | Two failed children produced a degraded result | Not run |
 | S-04 | Stale verification | Verify skill and task report text | Not observed | Not run |
 | S-05 | Parallel readers | Read-only allowlist, concurrent delegation | Reviewer writes, edits, shell and delegation denied | Not run |
-| S-06 | Conflicting writers | Sequential fallback text | Gap: no lock manager | Not run |
+| S-06 | Conflicting writers | Sequential fallback text and declared-file locks | Overlapping `shared.js` developers ran start/end/start/end | Not run |
 | S-07 | Offline memory | Role and skill text | Workflow ran without OpenViking | Not run |
 | S-08 | Strict approval | Develop skill text | Not observed | Not run |
 | S-09 | Consent and capture | Install test | No memory client or memory files created | Not run |
@@ -61,6 +65,21 @@ services and imports no host modules at runtime.
 | S-15 | Strict L1 | Loopback classifier | Not observed | Not run |
 | S-16 | Scope expansion | Promotion and outage cases | Not observed | Not run |
 | Tools | Numbered-write guard | Format cases | Blocked write and edit left file bytes unchanged | Not run |
+| Route | Delayed L1 + glob continuation | Loopback Jev 190 ms | First and second requests `ask`, one classifier call, idle restore `implement` | Not run |
+| Route | L2, L3 auth floor, `/develop` reset | Loopback Jev | `implement`, `plan`, `ask`, then baseline restored | Not run |
+| Route | Low confidence, timeout, missing classifier | Loopback Jev | Fallback `implement` with L2 workflow | Not run |
+| Route | Queued review during L1 | Scripted hold and glob | Both L1 requests used `ask`, then review used `implement` | Not run |
+| Route | Manual effort change on routed alias | Scripted hold | Explicit `ask` with low effort survived idle | Not run |
+| Route | Queued L3 during L1 | Scripted hold barrier | Active turn stayed `ask`; queued turn used `plan` | Not run |
+| Route | Late remote-only L3 | Delayed second Jev call | Claim fallback `implement` / L2; no later mutation | Not run |
+| Route | Steering, cancel, resume, manual override | Scripted host | Higher risk kept; discarded queue isolated; grok override survived | Not run |
+| Route | Missing context, unsupported effort | Negative catalog fixture | Switch skipped or effort dropped; workflow still injected | Not run |
+| Route | Default off, env `0`, classification off | Host profile | `implement` retained; guards unchanged | Not run |
+| Route | NDA Lite explorers | Lite patch + routing on | Both children started before either ended; children not rerouted to `plan` | Not run |
+| Delegate | Build / Develop classification | Fake Jev and host prompt | CSV `Build …` reached the classifier; questions, logs and recall stayed out | Not run |
+| Delegate | Disjoint developers | Barrier, start/end order, real files | Two same-parent developers overlapped; `pagination.js` and `csv.js` updated; import check passed | Not run |
+| Delegate | Review budget | Unit scheduler | Two logical reviews per phase per turn; technical retry kept; budget reset on the next turn | Not run |
+| Route | pi-ai serialized model | Loopback OpenAI-compatible HTTP | First chat completion model `ask` | Not run |
 
 ## Verified behavior
 
@@ -72,6 +91,8 @@ services and imports no host modules at runtime.
 - A project `.env` cannot configure the classifier. `$DSH_HOME/.env` can.
 - `NDA_DECISION_ENABLED=0` leaves write protection active.
 - Removal keeps the user's patch file, model selection and other plugins.
+- Imperative Build/Develop requests, including Vietnamese, reach the classifier when only classification is enabled.
+- Two developers with disjoint declared files overlapped on the real host and wrote separate files.
 
 ## Simulated or unsupported
 
@@ -85,8 +106,16 @@ services and imports no host modules at runtime.
 - `apply_patch` and `str_replace_editor` protection was tested only with synthetic
   inputs. Remote execution hosts are not covered.
 - Routing decisions live in memory and are lost when DSH restarts.
+- Model routing is opt-in and was verified with a scripted adapter, loopback Jev and a loopback pi-ai probe in disposable homes. The automated suite excludes Desktop and live inference. See the separate Railway routing run below.
+- A remote-only L3 that Jev would detect can fall back to L2 when the queued claim cannot wait. Local payment and auth floors still raise L3.
+- Image or file attachments skip a switch when the target alias does not declare that modality. That skip was not exercised with a real attachment fixture.
+- Compaction failure after a model switch surfaces the host error. The plugin does not retry writes.
 - A stalled reviewer has no plugin timeout. Cancellation follows the parent turn.
 - Superpowers skills keep their upstream wording and tool names.
+- Declared-file locks serialize `nda_delegate` writers. They do not intercept arbitrary shell writes, and DSH children share the parent workspace.
+- Parallel developer execution on the host is proven with a scripted model. Whether a live model chooses to emit two disjoint `nda_delegate` calls in one response is a separate observation and was not part of this implementation run.
+- Locks and review budgets live in memory and are isolated per parent session. A different parent is not blocked by another parent's declared files.
+- If a developer omits `files`, or a path cannot be canonicalized, that writer runs exclusively.
 
 ## Railway live pilot (2026-12-28)
 
@@ -115,6 +144,27 @@ cause of fallback in the longer L2 run. This pilot did not test a full provider
 outage, Desktop, OpenViking MCP tools or a complete L3 implementation cycle.
 The synthetic memory was stored in the staging user account. No credentials or
 raw session transcripts are included here.
+
+## Live routing on Railway (2026-12-29)
+
+A disposable DSH 0.4.0-rc.1 web profile loaded the built bundle and NDA Lite
+with routing enabled. A temporary driver submitted four synthetic prompts
+in one session. Jev used OmniRoute Railway directly. A local relay observed
+the pi-ai chat request and forwarded its body unchanged to the same Railway
+gateway. Each request returned HTTP 200, a completed SSE stream and
+`ROUTE_OK`. All four idle snapshots showed `omniroute/implement`.
+
+| Prompt | Jev confidence | Jev ms | Final workflow | Outbound alias | Chat stream ms |
+| --- | ---: | ---: | --- | --- | ---: |
+| README typo | 1.00 | 977 | L1 | ask | 2332 |
+| Pagination | 0.34 | 399 | L2 fallback | implement | 2652 |
+| Payment authorization | 0.91 | 435 | L3 | plan | 6484 |
+| Fresh typo with /develop prefix | 1.00 | 462 | L1 | ask | 1765 |
+
+One classification per turn, zero agent errors and zero tool calls. Chat
+time excludes Jev. The last prompt used a literal command prefix. This run
+did not exercise the Desktop command UI, queued input, memory, delegation
+or edits. The aliases identify requests to OmniRoute, not upstream models.
 
 ## Manual Desktop checklist
 

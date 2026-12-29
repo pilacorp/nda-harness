@@ -260,3 +260,185 @@ test("cancellation stops waiting for a pending classification", async () => {
     assert.equal(await waiting, undefined);
   });
 });
+
+test("model routing stays off unless opted in, and explicit 0 wins", () => {
+  assert.equal(routing.modelRoutingEnabled({}, {}), false);
+  assert.equal(routing.modelRoutingEnabled({ modelRouting: true }, {}), true);
+  assert.equal(routing.modelRoutingEnabled({}, { NDA_MODEL_ROUTING: "1" }), true);
+  assert.equal(routing.modelRoutingEnabled({ modelRouting: true }, { NDA_MODEL_ROUTING: "0" }), false);
+  assert.equal(routing.modelRoutingEnabled({ modelRouting: true }, { NDA_MODEL_ROUTING: "1", NDA_DECISION_ENABLED: "0" }), false);
+  assert.equal(routing.modelRoutingEnabled({ classify: false, modelRouting: true }, { NDA_MODEL_ROUTING: "1" }), false);
+});
+
+test("trusted env reads NDA_MODEL_ROUTING from process and user-env only", () => {
+  const layers = { "project-env": { NDA_MODEL_ROUTING: "1" }, "user-env": { NDA_MODEL_ROUTING: "0" }, process: {} };
+  const snapshot = {
+    getFrom(name, sources) {
+      for (const source of ["process", "project-env", "user-env"]) {
+        if (sources.includes(source) && layers[source][name] !== undefined) return { value: layers[source][name], source };
+      }
+      return undefined;
+    },
+  };
+  assert.deepEqual(routing.trustedEnv(snapshot), { NDA_MODEL_ROUTING: "0" });
+});
+
+test("route defaults map L1/L2/L3 and reject unknown keys or URLs", () => {
+  const defaults = routing.readRouteConfig({});
+  assert.equal(defaults.provider, "omniroute");
+  assert.equal(defaults.source, "implement");
+  assert.deepEqual(defaults.aliases, { L1: "ask", L2: "implement", L3: "plan" });
+  const custom = routing.readRouteConfig({ routes: { L1: "fast", L3: "deep" } });
+  assert.deepEqual(custom.aliases, { L1: "fast", L2: "implement", L3: "deep" });
+  assert.throws(() => routing.readRouteConfig({ routes: { L4: "other" } }), /unknown/i);
+  assert.throws(() => routing.readRouteConfig({ provider: "https://evil.invalid" }), /provider|url/i);
+  assert.throws(() => routing.readRouteConfig({ routes: { L1: "https://evil.invalid/ask" } }), /alias|url|model/i);
+});
+
+test("speculation stores a classification without committing the session level", async () => {
+  await withRouter(async () => { await new Promise((r) => setTimeout(r, 40)); return answer("L1"); }, async ({ router, calls }) => {
+    const input = event("Fix whitespace in the label");
+    assert.equal(router.speculate(input).classify, true);
+    assert.equal(router.decisionFor("s1"), undefined);
+    assert.equal(await router.beforeModel(input), undefined);
+    const committed = router.commitClaim(input);
+    assert.equal(committed.pending, true);
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(router.decisionFor("s1").level, "L2");
+    assert.equal(router.decisionFor("s1").fallbackReason, "pending-classification");
+    const late = router.commitClaim(input);
+    assert.equal(late.decision.level, "L2");
+    assert.equal(calls.length, 1);
+    const injected = await router.beforeModel(input);
+    assert.equal(injected.decision.level, "L2");
+  }, { router: { routing: true } });
+});
+
+test("a ready speculative result commits once at claim and injects the same decision", async () => {
+  await withRouter(() => answer("L1"), async ({ router, calls }) => {
+    const input = event("Fix whitespace in the label");
+    router.speculate(input);
+    await router.whenSpeculative(input);
+    const committed = router.commitClaim(input);
+    assert.equal(committed.decision.level, "L1");
+    assert.equal(router.commitClaim(input).decision.level, "L1");
+    const injected = await router.beforeModel(input);
+    assert.equal(injected.decision.level, "L1");
+    assert.equal(await router.beforeModel(input), undefined);
+    assert.equal(calls.length, 1);
+  }, { router: { routing: true } });
+});
+
+test("claim fallback uses the local risk floor and previous level", async () => {
+  await withRouter(() => undefined, async ({ router }) => {
+    const first = event("Fix a typo in the label");
+    router.speculate(first);
+    const fallback = router.commitClaim(first);
+    assert.equal(fallback.decision.level, "L2");
+    const payment = event("Change payment authorization");
+    router.speculate(payment);
+    const elevated = router.commitClaim(payment);
+    assert.equal(elevated.decision.level, "L3");
+    const held = event("Fix another typo");
+    router.speculate(held);
+    assert.equal(router.commitClaim(held).decision.level, "L3");
+    const reset = event("/develop Fix whitespace");
+    router.speculate(reset);
+    assert.equal(router.commitClaim(reset).decision.level, "L2");
+  }, { env: { NDA_DECISION_TIMEOUT_MS: "40" }, router: { routing: true } });
+});
+
+test("discarded speculation cannot elevate a later claimed task", async () => {
+  await withRouter(() => answer("L1"), async ({ router }) => {
+    const queued = event("Change payment authorization");
+    router.speculate(queued);
+    await router.whenSpeculative(queued);
+    router.discard(queued);
+    const later = event("Fix whitespace in the label");
+    router.speculate(later);
+    await router.whenSpeculative(later);
+    assert.equal(router.commitClaim(later).decision.level, "L1");
+  }, { router: { routing: true } });
+});
+
+test("same-step fold keeps the higher risk and ignores a later lower score", async () => {
+  await withRouter((_call, n) => answer(n === 1 ? "L3" : "L1"), async ({ router }) => {
+    const high = event("Change payment authorization");
+    const low = event("Fix whitespace in the label");
+    router.speculate(high);
+    router.speculate(low);
+    await Promise.all([router.whenSpeculative(high), router.whenSpeculative(low)]);
+    const first = router.commitClaim(high);
+    const second = router.commitClaim(low, { fold: first.decision });
+    assert.equal(second.decision.level, "L3");
+  }, { router: { routing: true } });
+});
+
+test("routing beforeModel does not wait for a late classifier", async () => {
+  await withRouter(() => undefined, async ({ router }) => {
+    const input = event("Fix whitespace");
+    router.speculate(input);
+    router.commitClaim(input);
+    const started = Date.now();
+    const injected = await router.beforeModel(input);
+    assert.ok(Date.now() - started < 200);
+    assert.equal(injected.decision.fallbackReason, "pending-classification");
+  }, { env: { NDA_DECISION_TIMEOUT_MS: "2000" }, router: { routing: true } });
+});
+
+test("Build and Develop requests reach the fake classifier instead of skipping as non-coding", async () => {
+  await withRouter(() => answer("L2"), async ({ turn, calls }) => {
+    const csv = "Build a working Node.js CommonJS order import utility that reads a CSV of orders and writes a JSON summary.";
+    const developed = "Develop a small Node.js module that validates order rows.";
+    const viBuild = "Xây dựng tiện ích nhập đơn hàng từ CSV bằng Node.js.";
+    const viDevelop = "Phát triển module kiểm tra dòng đơn hàng.";
+    for (const [sessionId, task] of [["csv", csv], ["dev", developed], ["vi-build", viBuild], ["vi-dev", viDevelop]]) {
+      const { admitted, out } = await turn(event(task, { sessionId }));
+      assert.equal(admitted.classify, true, task);
+      assert.equal(admitted.reason, "coding-request", task);
+      assert.equal(out.decision.level, "L2", task);
+      assert.equal(out.decision.source, "jev", task);
+    }
+    assert.equal(calls.length, 4);
+    assert.equal(calls[0].json.state.request, csv);
+  });
+});
+
+test("explanation questions, logs and injected memory stay unclassified even when they mention build", async () => {
+  await withRouter(() => answer("L1"), async ({ router, turn, calls }) => {
+    const lead = agent("lead");
+    const skipped = [
+      routing.normalizeEvent(lead, message("How do I build a CSV importer?"), { role: "nda-orchestrator" }),
+      routing.normalizeEvent(lead, message("Explain how to develop a billing module"), { role: "nda-orchestrator" }),
+      routing.normalizeEvent(lead, message("Xây dựng là gì?"), { role: "nda-orchestrator" }),
+      routing.normalizeEvent(lead, message("ERROR build failed\n    at Module._compile"), { role: "nda-orchestrator" }),
+      routing.normalizeEvent(lead, message("<openviking-context>Build a working Node.js CommonJS order import utility</openviking-context>"), { role: "nda-orchestrator" }),
+      routing.normalizeEvent(agent("child", { origin: "subagent", parentSession: "lead", delegationDepth: 1 }), message("Build a working Node.js CommonJS order import utility"), { role: "nda-orchestrator" }),
+      routing.normalizeEvent(lead, message("Build a working Node.js CommonJS order import utility", { kind: "tool", callId: "c" }), { role: "nda-orchestrator" }),
+    ];
+    for (const input of skipped) assert.equal(router.admit(input).classify, false, JSON.stringify(input));
+    assert.equal(calls.length, 0);
+    const { out } = await turn(event("Build a working Node.js CommonJS order import utility", { sessionId: "lead" }));
+    assert.equal(out.decision.level, "L1");
+    assert.equal(calls.length, 1);
+  });
+});
+
+test("a Build request still uses the classifier and keeps the payment risk floor", async () => {
+  await withRouter(() => answer("L1"), async ({ turn, calls }) => {
+    const { out } = await turn(event("Build a payment capture service for billing and ledger"));
+    assert.equal(calls.length, 1);
+    assert.equal(out.decision.level, "L3");
+    assert.ok(["jev", "risk-floor"].includes(out.decision.source));
+  });
+});
+
+test("classification-only DSH instructions describe conditional parallel writers", async () => {
+  await withRouter(() => answer("L3"), async ({ turn }) => {
+    const { out } = await turn(event("Migrate payment capture across billing and ledger services"));
+    assert.match(out.text, /nda_delegate/);
+    assert.match(out.text, /disjoint/i);
+    assert.match(out.text, /no worktree isolation/i);
+    assert.doesNotMatch(out.text, /^Write sequentially\.$/m);
+  });
+});

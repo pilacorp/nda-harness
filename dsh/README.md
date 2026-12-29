@@ -64,18 +64,31 @@ as `nda-orchestrator`.
 | Verify | `/verify [scope]` | `Load skill nda-verify. Verify every AC with fresh command output.` |
 
 The skill gestures `/nda-develop <task>`, `/nda-review` and `/nda-verify` also work.
-A plain coding request in English or Vietnamese is classified automatically. Start a
-separate task in the same session with `/develop` to reset the previous level.
+A plain coding request in English or Vietnamese is classified automatically,
+including imperative `Build …`, `Develop …`, `Xây dựng …` and `Phát triển …`.
+Explanation questions, logs, child sessions, tool results and injected memory stay
+unclassified. Start a separate task in the same session with `/develop` to reset
+the previous level.
 
 The orchestrator starts child roles with the `nda_delegate` tool. Each call creates
-a fresh child session, waits for its answer and returns it.
+a fresh child session, waits for its answer and returns it. Independent readers may
+run in the same turn. Developers may also run in the same turn when each call lists
+disjoint `files`. DSH has no worktree isolation. Missing, overlapping, dependent or
+unverified write scopes run one at a time. A parent keeps at most three children
+running. Declared-file locks do not sandbox arbitrary shell writes.
 
 | Role | Handoff fields | Tools |
 | --- | --- | --- |
 | `nda-spec-author` | `intent`, `decisions` | Read, search, skills, file edits and todos. No shell. |
 | `nda-explorer` | `question` | `read`, `read_image`, `glob`, `grep`, `skill` |
-| `nda-developer` | `spec`, `constraints` | Coding tools. No delegation, memory or profile changes. |
-| `nda-reviewer` | `intent`, `spec`, `diff`, `tests` | `read`, `read_image`, `glob`, `grep`, `skill` |
+| `nda-developer` | `spec`, `constraints`, optional `files` | Coding tools. No delegation, memory or profile changes. |
+| `nda-reviewer` | `intent`, `spec`, `diff`, `tests`, optional `phase` | `read`, `read_image`, `glob`, `grep`, `skill` |
+
+`phase` is `spec` or `code`. Each phase allows two logical reviews in one user turn,
+including one recheck after a fix. Repeating the same evidence is rejected. A
+technical retry when a reviewer is unavailable does not consume a second logical
+review. Older reviewer calls may omit `phase`. If subagents are unavailable, the
+orchestrator works directly and reports that independent review is missing.
 
 Tool limits are enforced by a DSH tool guard. Workflow steps, TDD, approvals and
 verdicts are instructions to the model. The spec, plan and task report templates are
@@ -99,8 +112,49 @@ export OMNIROUTE_API_KEY=...   # from your secret store
 | `NDA_DECISION_MIN_CONFIDENCE` | `0.80` | Lower confidence falls back to L2 |
 | `NDA_STRICT` | unset | `1` enables strict mode for every task |
 | `NDA_DECISION_DEBUG` | unset | `1` logs routing outcomes without prompts or keys |
+| `NDA_MODEL_ROUTING` | unset | `1` routes eligible OmniRoute tasks; `0` forces routing off |
 
 Without a classifier the plugin uses L2 and raises it to the local risk floor.
+
+The classifier URL (`OMNIROUTE_BASE_URL` + `/v1/systemone`) is independent of the
+coding-model provider endpoint. Routing never changes provider URLs or credentials.
+
+## Model routing
+
+Default off. Existing sessions keep the selected coding model. Classification and
+the numbered-write guard stay independent of this switch.
+
+Opt in with `modelRouting: true` on the `nda-harness` row, or `NDA_MODEL_ROUTING=1`
+in the launch environment or `$DSH_HOME/.env`. An explicit `NDA_MODEL_ROUTING=0`
+wins over the plugin option. `NDA_DECISION_ENABLED=0` or `classify: false` disables
+classification and routing together. Project `.env` values are ignored.
+
+Keep a root `nda-orchestrator` session on `omniroute/implement`. Eligible tasks then
+use the same final NDA level for the first provider request and later tool steps:
+
+| Final level | Model |
+| --- | --- |
+| L1 | `omniroute/ask` |
+| L2 | `omniroute/implement` |
+| L3 | `omniroute/plan` |
+
+The catalog must advertise those aliases with a positive `contextWindow`. Optional
+`routes.L1` / `L2` / `L3` rename the aliases under the same provider. Any other
+selected model, including `cursor/grok-4.7-medium`, is left unchanged. Children,
+titles, compaction and auxiliary requests are not rerouted.
+
+Idle agents reserve maintenance while classification finishes, so the first request
+already uses the routed alias. A queued task that is still unclassified at claim
+falls back with `decide()`: local risk can still raise payment or auth work to L3,
+but a remote-only L3 score that arrives late does not rewrite the committed route.
+`/review`, `/verify` and non-coding turns restore the previous selection when the
+plugin still owns it. A manual change during classification, generation or cleanup
+wins. Missing aliases, context capacity or compatible reasoning skip the switch and
+still inject the workflow. The plugin does not invent metadata or replay a failed
+write.
+
+Rollback for routing alone: set `NDA_MODEL_ROUTING=0` or remove `modelRouting: true`,
+then restart DSH. Classification and write protection stay available.
 
 ## Plugin settings
 
@@ -116,6 +170,7 @@ Override the `nda-harness` row in the profile's `cordis.patch.yml`:
     skills: true
     restrictDelegation: true
     presets: [standard, cordis]
+    modelRouting: false
 ```
 
 `restrictDelegation` hides DSH's generic `subagent` and `subagent_fork` tools from the

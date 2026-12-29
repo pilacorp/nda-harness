@@ -1,6 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
-import { classificationEnabled, createRouter, isUserMessage, normalizeEvent, trustedEnv } from "./lib/routing.mjs";
+import { createCoordinator } from "./lib/coordinator.mjs";
+import {
+  classificationEnabled,
+  createRouter,
+  isUserMessage,
+  modelRoutingEnabled,
+  normalizeEvent,
+  readRouteConfig,
+  trustedEnv,
+} from "./lib/routing.mjs";
+import { createScheduler } from "./lib/schedule.mjs";
 import { createWriteGuard } from "./lib/tools.mjs";
 import {
   commandPrompt,
@@ -48,6 +58,10 @@ function readConfig(input) {
     skills: config.skills !== false,
     restrictDelegation: config.restrictDelegation !== false,
     presets,
+    modelRouting: config.modelRouting === true,
+    provider: config.provider,
+    source: config.source,
+    routes: config.routes,
   };
 }
 
@@ -60,7 +74,12 @@ export function apply(ctx, input) {
     ? (entry) => console.error(JSON.stringify({ plugin: "nda-harness", ...entry }))
     : undefined;
   const classify = classificationEnabled(config, env);
-  const router = createRouter({ env, enabled: classify, strict, log });
+  const routingOn = modelRoutingEnabled(config, env);
+  const routes = routingOn ? readRouteConfig(config) : undefined;
+  const router = createRouter({ env, enabled: classify, strict, routing: routingOn, log });
+  const scheduler = createScheduler();
+  const turns = new Map();
+  let coordinator;
   let subagents;
 
   const roleFor = (agent) => {
@@ -72,8 +91,22 @@ export function apply(ctx, input) {
   };
   const delegationReady = () => Boolean(subagents?.getProvider("spawn"));
   const policy = () => ({ delegation: config.restrictDelegation && delegationReady() });
+  if (routingOn) {
+    coordinator = createCoordinator({ router, routes, llm: ctx.get("llm"), log, roleFor, strict });
+    void coordinator.prefetchMetadata();
+  }
 
-  ctx.effect(() => () => router.dispose(), "nda-harness.router");
+  ctx.effect(() => () => {
+    coordinator?.dispose();
+    scheduler.dispose();
+    router.dispose();
+    turns.clear();
+  }, "nda-harness.router");
+
+  ctx.on("agent/pre-step", (payload, next) => {
+    if (payload?.agent?.session?.id) turns.set(String(payload.agent.session.id), payload.turn);
+    return next();
+  }, { prepend: true });
 
   ctx.systemPrompt.section({
     name: "nda-harness:role",
@@ -127,7 +160,10 @@ export function apply(ctx, input) {
   };
   ctx.on("agent-preset/selected", (sessionId) => {
     const agent = ctx.agents.get(sessionId);
-    if (agent) restrict(agent);
+    if (agent) {
+      restrict(agent);
+      coordinator?.forget(agent);
+    }
   });
   ctx.effect(() => () => { for (const agent of [...restrictions.keys()]) release(agent); }, "nda-harness.restrictions");
   ctx.on("agent/created", ({ agent }) => {
@@ -136,7 +172,10 @@ export function apply(ctx, input) {
   });
   ctx.on("agent/disposed", ({ agent }) => {
     release(agent);
-    router.forget(String(agent.session.id));
+    coordinator?.forget(agent);
+    scheduler.forget(String(agent.session.id));
+    turns.delete(String(agent.session.id));
+    if (!coordinator) router.forget(String(agent.session.id));
   });
 
   if (classify) {
@@ -145,14 +184,25 @@ export function apply(ctx, input) {
       const role = roleFor(agent);
       router.admit(normalizeEvent(agent, message, { role: role || "unrelated", strict }));
     };
-    ctx.on("agent/inbox/claimed", ({ agent, message }) => admit(agent, message));
-    ctx.on("agent/pre-step", async ({ agent, signal }, next) => {
+    if (routingOn) {
+      ctx.on("agent/inbox/inserted", (payload) => coordinator.inserted(payload));
+      ctx.on("agent/inbox/claimed", (payload) => coordinator.claimed(payload));
+      ctx.on("agent/inbox/discarded", (payload) => coordinator.discarded(payload));
+      ctx.on("agent/status", (payload) => coordinator.idle(payload));
+    } else {
+      ctx.on("agent/inbox/claimed", ({ agent, message }) => admit(agent, message));
+    }
+    ctx.on("agent/pre-step", async (payload, next) => {
+      const { agent, signal } = payload;
       const decision = await next();
       if (decision.kind !== "enter" || signal.aborted) return decision;
       const role = roleFor(agent);
       if (role !== ORCHESTRATOR) return decision;
-      for (const message of decision.messages) admit(agent, message);
+      if (!routingOn) {
+        for (const message of decision.messages) admit(agent, message);
+      }
       const injected = await router.beforeModel({ sessionId: String(agent.session.id), agent: role }, { signal });
+      coordinator?.resetBatch(agent);
       if (!injected || signal.aborted) return decision;
       if (decision.messages.some((message) => message.source?.kind === "nda-harness")) return decision;
       const message = userMessage([{ type: "text", text: `<system-reminder>\n${injected.text}\n</system-reminder>` }], {
@@ -209,7 +259,17 @@ export function apply(ctx, input) {
   ctx.inject(["subagents"], (scope) => {
     subagents = scope.subagents;
     scope.effect(() => () => { subagents = undefined; }, "nda-harness.subagents");
-    scope.tools.register(createDelegateTool({ subagents: scope.subagents, roleFor }));
+    scope.tools.register(createDelegateTool({
+      subagents: scope.subagents,
+      roleFor,
+      scheduler,
+      cwdFor: (exec) => {
+        const session = exec.agent?.session;
+        const wd = ctx.get("workingDirectory");
+        return wd && session ? wd.get(session) : session?.header?.cwd || process.cwd();
+      },
+      turnFor: (exec) => turns.get(String(exec.agent?.session?.id || "")) ?? exec.turn ?? 0,
+    }));
   });
 
   if (config.commands) {
