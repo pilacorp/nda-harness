@@ -40,8 +40,9 @@ specialist aliases to gateway model IDs. The live OmniRoute v2 plugin profile us
 different registration mechanism. Choose [one configuration](railway-staging.md#choose-one-omniroute-configuration)
 per profile. Both send coding prompts and relevant source context to OmniRoute.
 
-The official OpenViking plugin handles recall and capture. Applying the pack opts
-into capture of turns, including tool results and child sessions. Agent tool
+The official OpenViking plugin handles recall and capture. The
+[memory defaults](../INSTALLATION.md#memory-defaults) capture user prompts in
+OpenCode 2 and both prompts and replies in DSH. Child sessions can also be captured. Agent tool
 permissions alone cannot disable lifecycle capture. Keep credentials outside Git and
 use a personal user key. See [memory controls](../opencode/README.md#memory) before
 sending sensitive content. Coding can continue if OpenViking is unavailable.

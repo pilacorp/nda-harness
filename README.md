@@ -1,4 +1,4 @@
-# NDA Harness for OpenCode and T3 Code
+# NDA Harness for OpenCode 2 and T3 Code
 
 Use the [OpenCode 2 pack](opencode/README.md) to develop, review and verify changes
 from OpenCode or T3 Code. T3 manages threads and worktrees. OpenCode runs the agents.
@@ -10,10 +10,12 @@ personal memory.
 - [Choose a setup path](INSTALLATION.md) for OpenCode Go with the OpenViking
   plugin or manual connections to OmniRoute and OpenViking.
 - [Stage the NDA workflow pack](opencode/README.md#setup-diagnose-remove) in an
-  isolated home for OmniRoute-only agents. Applying the pack opts into OpenViking
-  capture, which can include tool output and child sessions.
+  isolated home for OmniRoute-only agents. For new and existing profiles, apply the
+  [OpenViking memory defaults](INSTALLATION.md#memory-defaults) to enable
+  recall and capture while excluding tool results.
 - [Install the DSH plugin](dsh/README.md) to use the same workflow in DeepSeek
   Harness 0.4.0-rc.1 with your existing model provider.
+- [Fetch live OmniRoute models](INSTALLATION.md#fetch-omniroute-models) for OpenCode 2 and DSH.
 - [Connect to Railway staging](docs/railway-staging.md) to configure an existing
   OmniRoute v2 plugin **or** the pack provider, verify credentials and roll back.
 - [Understand the architecture](docs/architecture.md) to see which checks run in code

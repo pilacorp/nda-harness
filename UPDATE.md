@@ -1,4 +1,18 @@
-# Update NDA Harness for OpenCode
+# Update OpenViking memory or the OpenCode 2 NDA plugin
+
+## Update memory for OpenCode 2 and DSH
+
+For OpenCode, [verify the 2.x CLI](INSTALLATION.md#check-the-profile-and-install-opencode) first.
+For existing OpenViking installations, back up the active client configuration
+and follow [Memory defaults](INSTALLATION.md#memory-defaults). Enable recall
+and capture, exclude tool results, and preserve explicit retrieval-only choices.
+OpenCode 2 captures user prompts only under these settings. DSH also captures
+assistant replies. Check old launcher overrides, restart the target client
+and [verify writes and recall](INSTALLATION.md#verify-memory-across-sessions).
+Restore the saved settings and restart to roll back. Existing server memories
+remain. Stop here for a memory-only update.
+
+## Update only the OpenCode 2 NDA plugin
 
 Use this guide to update an **existing** `nda-decision` plugin for OpenCode,
 including OpenCode launched by T3 Code or Orca. This release adds optional
@@ -42,7 +56,7 @@ or paste private logs. Keep other profiles and repositories untouched.
 set -euo pipefail
 umask 077
 command -v opencode
-opencode --version
+opencode --version | grep -E '^(opencode )?v?2[.]'
 node --version
 python3 --version
 git rev-parse HEAD
@@ -65,7 +79,7 @@ obtain the intended revision before writing. If the plugin is missing, follow
 the installation guide instead. For JSONC or nonstandard paths use a
 format-preserving edit and the actual resolved paths throughout.
 
-Confirm exactly one active registration for `./nda/plugins/nda-decision`
+In the OpenCode 2 `plugins` array, confirm exactly one active registration for `./nda/plugins/nda-decision`
 (string or package object) and the intended `nda-orchestrator` agent.
 Do not add a duplicate or replace an unrelated plugin. Reject symlinked targets and verify
 ownership and local modifications. Compare existing plugin files against
@@ -81,7 +95,10 @@ changed by another process during the update.
 | OmniRoute with manual model selection or pack aliases such as `main` | Keep existing selections. The new hook leaves these requests alone. |
 | OmniRoute with `nda-orchestrator` and `omniroute/implement` | Preserve current routing unless the user opts in or out. Check all three aliases before enabling. |
 
-For an OmniRoute opt-in, check the catalog from the target environment.
+For an OmniRoute update, [fetch the current gateway IDs](INSTALLATION.md#fetch-omniroute-models)
+and compare them with the target profile. Keep the user's existing choice
+when available. The loop below checks only the three optional routing
+requirements after discovery. It does not enumerate the gateway catalog.
 Use the configured gateway and existing user credentials. Do not change
 the endpoint or create an `auto` combo.
 

@@ -29,7 +29,18 @@ OpenCode 2 native shapes used here:
 - file agents in `.opencode/agents` and `~/.config/opencode/agents`
 - file commands in `.opencode/commands`
 
-Do not install the Superpowers OpenCode plugin from this pack. Superpowers skills are staged as files. OpenViking uses the official plugin, not pack-provided Direct MCP. OpenCode 2.5.1 accepts the V2 `plugins` array. Upstream installer docs still show the V1 `plugin` key; OpenCode 2 normalizes that key to `plugins`. The published OpenViking OpenCode MCP snippet still shows V1 `mcp.openviking` / `enabled`; this pack does not write that Direct MCP entry. The plugin registers a local stdio MCP proxy (`servers/mcp-proxy.mjs`) with `codemode: false`.
+Use the [OpenCode 2 version check](../INSTALLATION.md#check-the-profile-and-install-opencode)
+before staging. The pack copies Superpowers skills as files. No Superpowers
+plugin or separate OpenViking MCP entry is needed.
+
+| File | Purpose |
+| --- | --- |
+| OpenCode 2 `opencode.json` or `opencode.jsonc` | Register packages under `plugins` and keep existing entries. |
+| OpenViking `~/.openviking/ovcli.conf` | Configure recall and capture under `plugin.opencode`. |
+
+See the [OpenCode 2 registration example](../INSTALLATION.md#install-the-openviking-integration)
+and [memory settings](../INSTALLATION.md#memory-defaults). The official plugin
+registers a local stdio MCP proxy (`servers/mcp-proxy.mjs`) with `codemode: false`.
 
 On OpenCode 2.5.1, a config `plugins` entry is not enough for an immediate download during a short `plugin list`. Run `opencode plugin add @openviking/opencode-plugin@2026.12.25` in the same environment that will start OpenCode, then confirm server logs show `loading plugin`. `opencode mcp list --standalone` and `opencode plugin list --standalone` can still report no servers or plugins even after a successful load. Confirm bundled MCP registration from the plugin log `~/.config/opencode/openviking/openviking-memory.log`. Always pass `--standalone` in isolated homes so the CLI does not attach to the desktop background service. Isolated setup does not run `plugin add`, because that command can rewrite `opencode.json` and break rollback checksums.
 
@@ -37,7 +48,9 @@ Known OpenCode issue: a new session can briefly fall back to a built-in free mod
 
 ## Setup, diagnose, remove
 
-Default is preview. Apply only to an isolated home. Applying the pack is the opt-in consent step for automatic OpenViking capture.
+Default is preview. Apply only to an isolated home. Applying the pack opts into OpenViking capture. Before starting the client,
+apply the [memory defaults](../INSTALLATION.md#memory-defaults) in the target
+home or launcher. The setup script does not persist these settings.
 
 ```sh
 # Preview
@@ -58,7 +71,7 @@ HOME=/tmp/nda-oc-home opencode/scripts/diagnose.sh --home /tmp/nda-oc-home --pro
 opencode/scripts/remove.sh --apply --home /tmp/nda-oc-home --project /tmp/nda-oc-project
 ```
 
-The scripts refuse the real user home so the active profile stays untouched. Repeating setup checks the staged files. To upgrade from the earlier Direct MCP pack or from a pack without `nda-decision`, remove with the same home and project first. If a staged file was edited, removal stops. Keep the isolated home private because the manifest stores the original configurations. Unrelated agents, plugins, MCP servers, OmniRoute aliases, and settings are preserved. Setup migrates a leftover V1 `plugin` key to `plugins` and removes a Direct MCP `openviking` entry so the official plugin is the only OpenViking MCP registration. Disable decision routing without removing the pack by setting `NDA_DECISION_ENABLED=0` and restarting OpenCode.
+The scripts refuse the real user home so the active profile stays untouched. Repeating setup checks the staged files. To upgrade from the earlier Direct MCP pack or from a pack without `nda-decision`, remove with the same home and project first. If a staged file was edited, removal stops. Keep the isolated home private because the manifest stores the original configurations. Unrelated agents, plugins, MCP servers, OmniRoute aliases, and settings are preserved. Setup consolidates legacy registrations into `plugins` and removes duplicate direct OpenViking MCP registration. Disable decision routing without removing the pack by setting `NDA_DECISION_ENABLED=0` and restarting OpenCode.
 
 Export names from `templates/env.example`. Keep values out of Git. The Railway staging examples are `https://omniroute-staging-7fc631a7.up.railway.app/v1` for `OMNIROUTE_BASE_URL` and `https://openviking-staging.up.railway.app` for `OPENVIKING_URL`. Put the per-user OpenViking key in the process environment or in `~/.openviking/ovcli.conf` (mode `0600`). Never use a ROOT/admin key. Setup does not write credentials.
 
@@ -66,7 +79,7 @@ Export names from `templates/env.example`. Keep values out of Git. The Railway s
 
 ## T3
 
-1. Install OpenCode 2.0.18+; this pack was checked on 2.5.1.
+1. Verify that the provider uses OpenCode 2.x. This pack was checked on 2.5.1.
 2. Enable OpenCode in T3 Settings → Providers.
 3. Leave Server URL empty for the managed local server, or point it at an external OpenCode server.
 4. Put `OMNIROUTE_*` and optional `OPENVIKING_*` in the environment T3 uses to start OpenCode. For a local background service: `opencode service set env NAME value`.
@@ -76,6 +89,12 @@ Export names from `templates/env.example`. Keep values out of Git. The Railway s
 T3 inherits the OpenCode process environment. It discovers models from the OpenCode catalog. With this pack, that catalog should list only `omniroute/*` aliases.
 
 ## Models
+
+[Fetch models from OmniRoute](../INSTALLATION.md#fetch-omniroute-models)
+with the same key as the client. To browse the live catalog in OpenCode 2,
+use the [OmniRoute v2 plugin](../docs/railway-staging.md#omniroute-v2-plugin)
+as the sole OmniRoute provider. The isolated pack maps live gateway IDs to
+the following local roles. These names do not describe gateway availability.
 
 | Alias | Environment | Use |
 | --- | --- | --- |
@@ -92,14 +111,14 @@ If OmniRoute is down, requests fail. The pack does not configure OpenAI, Anthrop
 OpenViking is optional. Missing or invalid credentials leave coding usable. After opt-in apply, the official plugin:
 
 - recalls memories, resources, and skills on each prompt
-- captures each turn at execution end, including tool calls and tool output
+- captures user prompts at execution end with the recommended settings
 - commits before compaction and at session deletion
 - extracts personal memory on the server after commit, according to the server Personal memory policy
 - searches shared repositories under `viking://resources/`
 
-Data uploaded after activation can include user prompts, assistant turns, tool output, and child sessions. Subagent sessions are stored as `oc-<parent>__subagent-<child>` unless `OPENVIKING_SKIP_SUBAGENT_SESSIONS=1`. Injected recall blocks are stripped before capture. Secrets pasted into a session can still be uploaded.
+Keep recall and capture enabled. The pinned OpenCode 2 plugin embeds tool output in assistant messages. Set `OPENVIKING_CAPTURE_ASSISTANT_TURNS=0` to exclude both replies and tool data. Setting `OPENVIKING_CAPTURE_TOOL_RESULTS=0` alone still allows tool output through. Subagent sessions are stored as `oc-<parent>__subagent-<child>` unless `OPENVIKING_SKIP_SUBAGENT_SESSIONS=1`. Injected recall blocks are stripped before capture. Secrets pasted into a session can still be uploaded.
 
-Disable capture without removing the pack by setting `OPENVIKING_AUTO_CAPTURE=0` or `OPENVIKING_MEMORY_ENABLED=0`, then restart OpenCode. Full rollback is `remove.sh --apply` on the same isolated home and project. Rollback restores the original configuration and does not delete server-side memories already committed.
+For retrieval only, set `OPENVIKING_AUTO_CAPTURE=0`. To disable the entire integration, set `OPENVIKING_MEMORY_ENABLED=0`. Restart OpenCode after either change. Full rollback is `remove.sh --apply` on the same isolated home and project. Rollback restores the original configuration and does not delete server-side memories already committed.
 
 If OpenViking is offline, coding continues. Failed writes go to `~/.openviking/pending` and replay later, for up to 7 days.
 
@@ -107,13 +126,13 @@ Main/orchestrator may search when needed. Reviewers, explorers, and developers d
 
 Workspace scope: user key, `viking://resources/` for shared docs, `viking://~/` for personal memory, no admin key.
 
-Personal memory test across sessions, live only: in session A, state a synthetic preference; end or compact the session so the plugin commits; wait for server extraction; in session B, ask for that preference and confirm recall. Use authorized test accounts and synthetic content only.
+Follow the [capture and commit checks](../INSTALLATION.md#verify-memory-across-sessions). Personal memory test across sessions, live only: in session A, state a synthetic preference; end or compact the session so the plugin commits; wait for server extraction; in session B, ask for that preference and confirm recall. Use authorized test accounts and synthetic content only.
 
 ## Workflow
 
 Default agent: `nda-orchestrator`. Commands: `/develop`, `/review`, `/verify`. If slash commands are unavailable, paste the plain prompt from the command file.
 
-The `nda-decision` plugin classifies a new coding task on prompt admission and injects L1/L2/L3 instructions before the orchestrator model call. Missing classifier credentials fall back to L2, then the local risk floor. Disable with `NDA_DECISION_ENABLED=0`. Request-level model routing is a separate opt-in: set `NDA_MODEL_ROUTING=1` in the OpenCode server environment, keep `nda-orchestrator` and `omniroute/implement` selected, and restart OpenCode. L1, L2, and L3 then use `omniroute/ask`, `omniroute/implement`, and `omniroute/plan` for that primary request only. Any other selected model is left unchanged. `NDA_MODEL_ROUTING=0` turns routing off and leaves classification running. These OmniRoute aliases are the live combo IDs used by T3 and Orca profiles. The pack provider still publishes `main` / `small` / `specialist`, and direct Go profiles keep their subscription model IDs. The same plugin also guards OpenCode numbered reads and writes: a proven complete read is shown to the model as raw source, and a write that repeats the decorated `Read file` display is rejected with retry guidance. That guard stays on when classification is disabled. Details: `docs/decision-plugin.md` and `docs/numbered-write-guard.md`.
+The `nda-decision` plugin classifies a new coding task on prompt admission and injects L1/L2/L3 instructions before the orchestrator model call. Missing classifier credentials fall back to L2, then the local risk floor. Disable with `NDA_DECISION_ENABLED=0`. Request-level model routing is a separate opt-in: set `NDA_MODEL_ROUTING=1` in the OpenCode server environment, keep `nda-orchestrator` and `omniroute/implement` selected, and restart OpenCode. L1, L2, and L3 then use `omniroute/ask`, `omniroute/implement`, and `omniroute/plan` for that primary request only. Any other selected model is left unchanged. `NDA_MODEL_ROUTING=0` turns routing off and leaves classification running. Verify those routing IDs in the current gateway and client catalogs before enabling routing. The pack provider still publishes `main` / `small` / `specialist`, and direct Go profiles keep their subscription model IDs. The same plugin also guards OpenCode numbered reads and writes: a proven complete read is shown to the model as raw source, and a write that repeats the decorated `Read file` display is rejected with retry guidance. That guard stays on when classification is disabled. Details: `docs/decision-plugin.md` and `docs/numbered-write-guard.md`.
 
 Roles: spec author, explorer, developer, independent reviewer. Reviewer inputs are intent, spec, diff, and test results. L1 does not require those children.
 
