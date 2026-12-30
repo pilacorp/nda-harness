@@ -1,4 +1,4 @@
-# Railway staging for OpenCode
+# Railway staging for OpenCode 2
 
 Observed on 2026-12-28. This reference describes the Singapore staging stack on Railway
 and how an OpenCode `v2.5.1` client connects to it. Each client is switched by hand. The
@@ -18,6 +18,8 @@ credentials in a private location outside Git. You need them for [rollback](#rol
 
 ## Choose one OmniRoute configuration
 
+[Fetch the live catalog](../INSTALLATION.md#fetch-omniroute-models) with the
+target user's credentials. Prefer the v2 plugin for automatic discovery.
 Both configurations publish the provider id `omniroute`. Use exactly one of them in a
 profile.
 
@@ -26,22 +28,23 @@ profile.
 | Where it is used | Observed live OpenCode profile | Isolated home staged by `opencode/scripts/setup.sh` |
 | Provider source | `@omniroute/opencode-plugin-v2` in `plugins` | `providers.omniroute` with `@opencode/ai/providers/openai-compatible` |
 | Endpoint | `options.baseURL`, the gateway root | `OMNIROUTE_BASE_URL`, the gateway root plus `/v1` |
-| Model | `omniroute/implement` | `omniroute/main`, mapped by `OMNIROUTE_MODEL_MAIN` |
+| Model | Select a live `omniroute/<id>` in the picker | Local roles mapped to IDs from the gateway |
 | Credential | Key connected in OpenCode | `OMNIROUTE_API_KEY` in the process environment |
 
 ### OmniRoute v2 plugin
 
-The observed live profile uses this plugin in `~/.config/opencode/opencode.json`. The
-pack does not install it. The relevant entries are:
+Merge these entries into the OpenCode 2 `plugins` array in the target
+`opencode.json`. The pack does not install the OmniRoute plugin. This example
+uses the gateway's `/v1/models` response for models and combos.
 
 ```json
 {
-  "model": "omniroute/implement",
   "plugins": [
     {
       "package": "@omniroute/opencode-plugin-v2",
       "options": {
         "providerId": "omniroute",
+        "combosSource": "models",
         "baseURL": "https://omniroute-staging-7fc631a7.up.railway.app"
       }
     },
@@ -52,8 +55,11 @@ pack does not install it. The relevant entries are:
 
 Keep the package name unversioned. The [decision plugin](../opencode/docs/decision-plugin.md#classifier)
 finds the stored connection only through that exact name. Leave `providers.omniroute`
-out of this profile. `implement` is the only combo recorded here; check the gateway
-catalog before relying on any other model or combo.
+out of this profile. Select a model after connecting. Run
+`opencode models --standalone | grep '^omniroute/'` to verify the picker IDs.
+The plugin can cache the catalog for five minutes by default. If entries differ,
+check the server profile, key and plugin filters. Filters can switch combo
+discovery back to `/api/combos`. Keep existing access restrictions intact.
 
 Connect the OmniRoute key with `opencode auth login` or the Connect action in the model
 picker. The plugin looks for a key in this order:
@@ -70,17 +76,15 @@ in the environment that starts that OpenCode process:
 
 ```sh
 export OMNIROUTE_BASE_URL=https://omniroute-staging-7fc631a7.up.railway.app/v1
-export OMNIROUTE_API_KEY=YOUR_OMNIROUTE_KEY
 export OMNIROUTE_MODEL_MAIN='<gateway-model-id>'
 export OMNIROUTE_MODEL_SMALL='<gateway-model-id>'
 export OMNIROUTE_MODEL_SPECIALIST='<gateway-model-id>'
 ```
 
-Replace `YOUR_OMNIROUTE_KEY` with your key and each `<gateway-model-id>` with an ID that
-the gateway lists at `/v1/models`. The
-`main`, `small` and `specialist` values in
-[`env.example`](../opencode/templates/env.example) are example names only. See
-[Models](../opencode/README.md#models) for what each alias does.
+Supply `OMNIROUTE_API_KEY` privately. Replace each placeholder with an exact
+raw ID from the [gateway query](../INSTALLATION.md#fetch-omniroute-models).
+The [environment template](../opencode/templates/env.example) leaves these
+values blank. See [Models](../opencode/README.md#models) for each role.
 
 Setup keeps an existing OmniRoute plugin entry and any existing `providers.omniroute`
 settings. Use a fresh isolated home so that the pack provider is the only OmniRoute
@@ -194,8 +198,10 @@ on staging after a client rolls back.
 ## Trust boundaries
 
 - OmniRoute receives model requests, including prompts and code sent to the model.
-- OpenViking receives recalled and captured session content. Capture can include tool
-  output and child sessions; see [Memory](../opencode/README.md#memory).
+- Apply [memory defaults](../INSTALLATION.md#memory-defaults) on setup and
+  update. OpenViking receives recall queries and user prompts. DSH also sends
+  replies. Child sessions may be included. Without these settings, tool output
+  may also be uploaded. [Verify writes and recall](../INSTALLATION.md#verify-memory-across-sessions).
 - Health paths answer without a key. Protected routes require one.
 - Redis is reachable only inside the Railway environment.
 - The staging copy includes credentials from the source deployment. Treat staging as

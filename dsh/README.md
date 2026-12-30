@@ -129,7 +129,28 @@ in the launch environment or `$DSH_HOME/.env`. An explicit `NDA_MODEL_ROUTING=0`
 wins over the plugin option. `NDA_DECISION_ENABLED=0` or `classify: false` disables
 classification and routing together. Project `.env` values are ignored.
 
-Keep a root `nda-orchestrator` session on `omniroute/implement`. Eligible tasks then
+### Sync OmniRoute models
+
+[Fetch the live OmniRoute catalog](../INSTALLATION.md#fetch-omniroute-models)
+using the coding provider's key. For profiles with an explicit list, the
+picker shows the configured subset. Repeat this sync when the gateway changes.
+
+1. Back up the active profile's `cordis.patch.yml` outside Git. Locate
+   `config.providers.omniroute.models` in the existing provider configuration.
+2. Merge the selected gateway IDs into that list by exact `id`. Keep slashes
+   in each raw ID. Use `display_name` for the label when available. Verify
+   `context_length` and `max_output_tokens` before mapping them to
+   `contextWindow` and `maxTokens`. If missing, check the provider's limits
+   before enabling routing. Avoid copying limits from a different model.
+3. Preserve existing provider settings and `allowedModels` restrictions.
+   Restart the target profile, then confirm the chosen ID is available in
+   the picker. A refresh alone cannot add entries to an explicit list.
+
+### Check optional routes
+
+The table below describes the default routing rules. Verify every target in
+the active profile before enabling routing. For the default rules, keep a root
+`nda-orchestrator` session on `omniroute/implement`. Eligible tasks then
 use the same final NDA level for the first provider request and later tool steps:
 
 | Final level | Model |
@@ -186,7 +207,14 @@ asks the model to retry with raw content. Read output is left unchanged.
 ## Memory
 
 OpenViking stays optional. Install the official `@openviking/dsh-memory-plugin`
-separately if you want it. NDA Harness denies memory tools to child roles and memory
+separately. For new and existing profiles, use the
+[DSH memory defaults](../INSTALLATION.md#memory-defaults). Set
+`plugin.dsh.autoRecall` and `plugin.dsh.autoCapture` to `true` and
+`plugin.dsh.captureToolResults` to `false` in `ovcli.conf`. Restart DSH and
+[verify capture and recall](../INSTALLATION.md#verify-memory-across-sessions).
+Railway receives prompts and replies. Preserve explicit retrieval-only choices.
+
+NDA Harness denies memory tools to child roles and memory
 writes to the orchestrator. To keep child sessions out of OpenViking, set
 `OPENVIKING_SKIP_SUBAGENT_SESSIONS=1` for that plugin.
 

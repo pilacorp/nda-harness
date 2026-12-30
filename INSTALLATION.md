@@ -1,6 +1,6 @@
-# Set up OpenCode, DeepSeek Harness and OpenViking
+# Set up OpenCode 2, DeepSeek Harness and OpenViking
 
-For OpenCode or manual setup, choose one path below. If you already use DeepSeek
+For OpenCode 2 or manual setup, choose one path below. If you already use DeepSeek
 Harness, go directly to [OpenViking for DSH](#openviking-for-dsh) or
 [NDA Harness for DSH](#nda-harness-for-dsh).
 
@@ -15,11 +15,12 @@ the same OpenViking server. No local Redis, database or OpenViking server is nee
 
 Example requests for an agent:
 
-> Set up path A on this machine. Reuse my Go account, enable OpenViking retrieval
-> and leave automatic capture off. Verify the setup without printing credentials.
+> Set up path A with OpenCode 2 on this machine. Reuse my Go account, enable OpenViking recall
+> and capture my prompts. Verify writes and recall without printing credentials.
 
 > Add OpenViking to DeepSeek Harness Desktop. Keep my provider, reuse my Railway
-> user key if valid and leave automatic capture off. Verify the plugin loads.
+> user key if valid and enable recall and capture without tool results. Verify
+> writes and recall across sessions.
 
 > Give me path B endpoints and authentication fields only. Leave my machine unchanged.
 
@@ -68,8 +69,22 @@ brew install anomalyco/tap/opencode-v2
 npm install -g @opencode/cli
 ```
 
-Run `opencode --version` again. If it still shows v1, check `type -a opencode`
-and resolve the executable path before proceeding.
+**Verify OpenCode 2**
+
+Run this check in the same Bash shell that will launch the client. The CLI
+command is `opencode`. This guide and the pack scripts require it to resolve
+to OpenCode 2. The tested version prints `opencode v2.5.1`.
+
+```bash
+type -a opencode
+opencode --version | grep -E '^(opencode )?v?2[.]'
+```
+
+If the check prints no version, stop before editing the profile. Select the
+OpenCode 2 executable in PATH, run `hash -r` and repeat the check. When both
+major versions are installed, check the executable used by T3 or Orca too.
+For a remote server, verify the version on the server host. See the
+[OpenCode 2 installation guide](https://opencode.ai/docs/).
 
 **Check for an existing NDA profile.** The repository's
 [standard pack](opencode/README.md#setup-diagnose-remove) restricts providers to
@@ -110,27 +125,48 @@ and checks so they do not attach to a different background service.
 
 ### Install the OpenViking integration
 
-The official plugin supplies recall, session capture and a bundled MCP proxy
-for search and memory tools. It requires no separate MCP registration. Check
-the active `opencode.json` under `${XDG_CONFIG_HOME:-$HOME/.config}/opencode`,
-the local plugins directory and project overrides. Reuse a compatible installation.
-If a direct OpenViking MCP entry or a second copy exists, resolve the duplicate
-before enabling it. Keep unrelated entries intact.
-
-**Capture can send prompts, replies, tool results and child sessions to staging.**
-Start with capture off. Explain this scope and obtain the user's choice before
-enabling capture. Keep it off if the user only wants retrieval.
+The official plugin supplies recall, session capture and a bundled MCP proxy.
+Check [OpenCode 2 configuration sources](https://opencode.ai/docs/config/)
+in the intended profile and project. This command prints only their paths.
 
 ```bash
-export OPENVIKING_AUTO_CAPTURE=0
+opencode debug config --standalone | python3 -c 'import json, sys
+for source in json.load(sys.stdin):
+    if source.get("path"):
+        print(source["path"])'
+```
+
+Inspect the active global `opencode.json` or `opencode.jsonc`, project
+overrides and local plugin directories. Reuse a compatible registration.
+Resolve any duplicate plugin or direct OpenViking MCP entry before proceeding.
+Keep unrelated entries intact.
+
+Use the [memory defaults](#memory-defaults) below for new and existing
+OpenCode 2 profiles. Tell the user what will reach Railway before starting
+the client. Keep an explicit retrieval-only choice.
+
+```bash
 # Run only when the plugin is missing.
 opencode plugin add @openviking/opencode-plugin@2026.12.25
 ```
 
-Check that the v2 `plugins` array contains the package once. The CLI adds it to
-the selected profile. Do not paste a second entry, install another MCP proxy or
-replace the whole config. The package alone does not install the NDA workflow
-agents or the OmniRoute classifier.
+**OpenCode 2 file** — `${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.json`
+by default. The [plugin command](https://opencode.ai/docs/plugins/) registers
+the package globally in the selected profile. Verify that its `plugins` array
+contains the package once. The following minimal example shows the expected
+result. Preserve existing entries such as OmniRoute and `nda-decision`.
+
+```json
+{
+  "plugins": [
+    "@openviking/opencode-plugin@2026.12.25"
+  ]
+}
+```
+
+Do not add a second MCP proxy. The NDA workflow agents and classifier are
+installed separately. The singular `plugin` object below belongs exclusively
+to OpenViking's `ovcli.conf`. It does not register plugins in OpenCode 2.
 
 ### Configure OpenViking
 
@@ -196,10 +232,95 @@ PY
 ```
 
 For environment credentials, use the OpenViking curl check in B instead.
-Expect HTTP 200. After explicit opt-in, set `OPENVIKING_AUTO_CAPTURE=1`
-in the launcher. Otherwise persist `OPENVIKING_AUTO_CAPTURE=0` in that
-profile's launcher for every session, including desktop launches. A shell export
-alone expires when that shell closes.
+Expect HTTP 200. This checks authentication only.
+
+### Memory defaults
+
+**OpenViking file** — `~/.openviking/ovcli.conf` by default. For installation
+and updates, enable automatic recall and capture. Merge only the target
+client's fields under `plugin.opencode` for OpenCode 2 or `plugin.dsh` for DSH.
+Keep the URL, key, other clients and unrelated settings. Apply these settings even when a secret
+manager supplies credentials. Replace the old guide's capture-off default.
+For an explicit retrieval-only profile, keep `autoCapture` false and skip the
+write test. Recall queries still go to Railway.
+
+**OpenCode 2 only** — merge into the OpenViking file.
+
+```json
+{
+  "plugin": {
+    "opencode": {
+      "autoRecall": true,
+      "autoCapture": true,
+      "captureToolResults": false,
+      "captureAssistantTurns": false
+    }
+  }
+}
+```
+
+**DSH only** — merge into the same OpenViking file when configuring DSH.
+
+```json
+{
+  "plugin": {
+    "dsh": {
+      "autoRecall": true,
+      "autoCapture": true,
+      "captureToolResults": false,
+      "captureAssistantTurns": true
+    }
+  }
+}
+```
+
+- **OpenCode 2** sends user prompts. Plugin `2026.12.25` embeds tool output in
+  assistant turns even with `captureToolResults: false`. Disabling assistant
+  capture also excludes replies and tool calls. The server cannot extract
+  facts that appeared only in those replies.
+- **DSH** sends prompts and assistant replies. It can exclude tool results
+  separately. Replies may still quote sensitive material.
+- Child sessions may be captured unless `skipSubagentSessions` is enabled.
+  Preserve the profile's child-session policy. Keep secrets out of prompts.
+
+Check the actual launcher, workspace overrides and DSH's `cordis.patch.yml`.
+Remove obsolete overrides or align them with the selected profile. In
+particular, an old `OPENVIKING_AUTO_CAPTURE=0` can override the file.
+For an environment-managed OpenCode 2 profile use the following in its launcher.
+
+```bash
+export OPENVIKING_AUTO_RECALL=1
+export OPENVIKING_AUTO_CAPTURE=1
+export OPENVIKING_CAPTURE_TOOL_RESULTS=0
+export OPENVIKING_CAPTURE_ASSISTANT_TURNS=0
+```
+
+Keep these exports local to OpenCode. Sharing them with DSH would also
+exclude DSH replies. A shell export expires with that shell. For the OpenCode background service,
+check each setting with `opencode service get env NAME`. Use
+`opencode service unset env NAME` for stale overrides when using the file,
+or `opencode service set env NAME VALUE` for persistent environment settings.
+Restart the target service with `opencode service restart` or relaunch the
+standalone client. For DSH, use its own block above and restart that profile.
+Check that `OPENVIKING_MEMORY_ENABLED=0` is not disabling the plugin.
+
+### Verify memory across sessions
+
+1. Start a new session with a synthetic preference unique to this test.
+   For example, “For the demo project Maple-42, I prefer dates in ISO format.”
+   Use a fresh project label for each run. Do not invoke a manual memory tool.
+2. Check that the matching OpenViking session has a nonzero
+   `total_message_count`. Use the personal key with
+   `GET /api/v1/sessions/{session_id}` and inspect counters only.
+   OpenCode main sessions use `oc-<session-id>`, DSH uses `dsh-<session-id>`.
+3. Compact the test session or exit the standalone OpenCode process.
+   For DSH, end the session or compact it. Check that `commit_count` increases.
+   A background service may keep a session open after the reply.
+4. Allow extraction to finish and check `memories_extracted.total`. A commit
+   can yield zero memories. In a fresh session with the same user and workspace,
+   ask which date format that demo project uses without revealing the answer.
+   Report capture, commit, extraction and recall separately. If any step is
+   unverified, say which one. A successful health check proves none of them.
 
 ### Verify Go and the plugin
 
@@ -208,7 +329,8 @@ Start a fresh `opencode --standalone` session. Confirm the selected Go model in
 Check the plugin log at `${XDG_CONFIG_HOME:-$HOME/.config}/opencode/openviking/openviking-memory.log`
 for a new successful startup and bundled MCP registration. A short plugin list
 can miss a loaded plugin. Avoid copying raw logs into chat. Verify retrieval
-with an approved synthetic resource if available. Record untested checks honestly.
+with an approved synthetic resource if available. Run the
+[cross-session check](#verify-memory-across-sessions) in the target profile.
 
 ### Install the NDA Harness pack for OpenCode
 
@@ -342,7 +464,7 @@ script or repository clone is required for this path.
 | --- | --- |
 | OmniRoute OpenAI-compatible base URL | `https://omniroute-staging-7fc631a7.up.railway.app/v1` |
 | OmniRoute API key | Your OmniRoute user key, sent as `Authorization: Bearer <key>` |
-| Model ID | `implement` if listed for your key in `GET /v1/models` |
+| Model ID | Choose an exact ID from the [live OmniRoute catalog](#fetch-omniroute-models) for this user. |
 | OpenCode request routing | Optional. Keep `nda-orchestrator` and `omniroute/implement`. Set `NDA_MODEL_ROUTING=1` only when `ask`, `implement`, and `plan` are listed. Direct Go models are not routed. Restart OpenCode after changing the server environment. |
 | OpenViking server URL | `https://openviking-staging.up.railway.app` |
 | OpenViking user key | Your OpenViking user key, sent as `X-API-Key: <key>` |
@@ -351,34 +473,102 @@ For an OpenAI-compatible client, select its custom provider and paste the full
 base URL above. If the client appends `/v1` itself, use the gateway root. For
 `@omniroute/opencode-plugin-v2`, set `options.baseURL` to
 `https://omniroute-staging-7fc631a7.up.railway.app`, connect OmniRoute and select
-`omniroute/implement`. Register the provider only once.
+a model from the live picker. Register the provider only once. See the
+[OpenCode 2 plugin configuration](docs/railway-staging.md#omniroute-v2-plugin).
 
 Configure memory separately in a client that supports OpenViking. Use the server
 root without `/v1`. An OpenAI-compatible chat connection alone does not enable
 memory. See [OpenViking credentials](#configure-openviking) for the client file.
+For OpenCode 2 or DSH, apply the [memory defaults](#memory-defaults) and
+[verify capture and recall](#verify-memory-across-sessions).
 
-If the client reads environment variables, the non-secret values are:
+### Fetch OmniRoute models
+
+Fetch the catalog on setup, on update and when the gateway, user key or
+available models change. Use the same gateway and personal key as the target
+client. Keep an existing selection if it is still available. Never substitute
+a built-in list or automatically pick the first result.
+
+**OpenCode 2 with the OmniRoute v2 plugin.** Connect the key in OpenCode.
+Run this in the target profile to list the models published by the plugin.
+The key can stay in the credential store.
 
 ```bash
-export OMNIROUTE_BASE_URL=https://omniroute-staging-7fc631a7.up.railway.app/v1
-export OPENVIKING_URL=https://openviking-staging.up.railway.app
+opencode models --standalone | grep '^omniroute/'
 ```
 
-Supply `OMNIROUTE_API_KEY` and `OPENVIKING_API_KEY` separately. With authorized
-keys already in the environment, run these read-only checks in Bash with tracing off.
+Open `/models` in that profile and select the full `omniroute/<id>` shown.
+For T3, refresh provider status and reopen the project picker. If the server
+uses a different profile, check its picker too. The isolated NDA pack exposes
+only its local aliases. Use the gateway query below to populate those aliases.
+
+**Direct gateway query for OpenCode 2, DSH and other clients.** This Bash
+example uses Python 3 and prints one distinct `data[].id` per line. It reads
+`OMNIROUTE_API_KEY` from the environment or prompts privately in a terminal.
+Verify the endpoint before providing a key. The base URL includes `/v1` once.
 
 ```bash
 set +x
-printf 'Authorization: Bearer %s\n' "${OMNIROUTE_API_KEY:?Missing OmniRoute key}" |
-  curl -sS -o /dev/null -w 'OmniRoute %{http_code}\n' -H @- "$OMNIROUTE_BASE_URL/models"
+export OMNIROUTE_BASE_URL=https://omniroute-staging-7fc631a7.up.railway.app/v1
+python3 - <<'PYMODELS'
+import getpass, json, os, sys, urllib.error, urllib.request, warnings
+
+warnings.simplefilter("error", getpass.GetPassWarning)
+base = os.environ["OMNIROUTE_BASE_URL"].rstrip("/")
+key = os.getenv("OMNIROUTE_API_KEY") or getpass.getpass("OmniRoute user key: ")
+if not key.strip():
+    sys.exit("Missing OmniRoute key")
+request = urllib.request.Request(base + "/models", headers={"Authorization": "Bearer " + key.strip()})
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+try:
+    with urllib.request.build_opener(NoRedirect).open(request, timeout=20) as response:
+        catalog = json.load(response)
+except urllib.error.HTTPError as exc:
+    sys.exit(f"OmniRoute catalog returned HTTP {exc.code}")
+except (OSError, ValueError):
+    sys.exit("Cannot read the OmniRoute catalog. Check the URL and gateway.")
+rows = catalog.get("data") if isinstance(catalog, dict) else None
+if not isinstance(rows, list):
+    sys.exit("Expected a data array from OmniRoute")
+ids = {row["id"] for row in rows if isinstance(row, dict)
+       and isinstance(row.get("id"), str) and row["id"].strip()}
+if not ids:
+    sys.exit("No model IDs returned. Check this key's access.")
+for model_id in sorted(ids):
+    print(model_id)
+PYMODELS
+```
+
+- **Gateway or DSH provider configuration** — copy the raw ID exactly,
+  including any slashes. For DSH profiles with explicit model entries,
+  [sync the selected IDs](dsh/README.md#sync-omniroute-models) before
+  reopening the picker. Keep the coding provider if only using OmniRoute
+  for classification.
+- **OpenCode pack** — map the chosen raw IDs to the three
+  [pack roles](opencode/README.md#models). Set all three before starting the
+  server. Multiple roles may use the same ID.
+- **Optional routing** — check that the gateway and the client both expose
+  the required routes before enabling them. If a route is missing, leave
+  routing off and use a verified manual choice. Direct Go uses its own catalog.
+
+For HTTP 401 or 403, check credentials and access. For 404, check the URL
+suffix. On failure or an empty list, preserve the existing configuration
+and report the error. A listing alone does not prove inference works.
+
+### Check OpenViking separately
+
+If using a key in the environment, run this independent check. Expect HTTP
+200. Verify memory separately with the [session test](#verify-memory-across-sessions).
+
+```bash
+set +x
+export OPENVIKING_URL=https://openviking-staging.up.railway.app
 printf 'X-API-Key: %s\n' "${OPENVIKING_API_KEY:?Missing OpenViking key}" |
   curl -sS -o /dev/null -w 'OpenViking %{http_code}\n' -H @- "$OPENVIKING_URL/api/v1/fs/ls?uri=viking://"
 ```
 
-Expect two HTTP 200 responses. A 401 indicates missing or rejected credentials.
-For 403, check account permissions. For 404, check the URL suffix. A successful
-listing does not prove inference or memory capture. See the
-[staging reference](docs/railway-staging.md) for provider examples and rollback.
 **Stop here for manual setup.**
 
 ## OpenViking for DSH
@@ -399,23 +589,11 @@ not need OpenCode Go, the NDA OpenCode pack or an extra OpenViking MCP server.
    authenticated HTTP check only. Reuse the existing user key if it works with
    `https://openviking-staging.up.railway.app`. On Windows the file is
    `%USERPROFILE%\.openviking\ovcli.conf`. Do not overwrite other clients' settings.
-3. Before loading the plugin, explain that session turns can be sent to Railway.
-   Unless the user opts into capture, merge this fragment into the existing
-   `ovcli.conf`, preserving the URL, key and other plugin settings. Check for
-   overrides in the launch environment and the profile's `cordis.patch.yml`.
-
-```json
-{
-  "plugin": {
-    "dsh": {
-      "autoCapture": false
-    }
-  }
-}
-```
-
-For opt-in capture, set `plugin.dsh.autoCapture` to `true` and restart DSH.
-Retrieval still sends queries to the server when automatic capture is off.
+3. Explain that Railway receives prompts and replies. Apply the
+   [DSH memory defaults](#memory-defaults) to `plugin.dsh` for new installations
+   and updates. Keep `autoRecall` and `autoCapture` enabled and
+   `captureToolResults` disabled. Preserve an explicit retrieval-only choice.
+   Restart DSH after configuration.
 
 ### Desktop on macOS or Windows
 
@@ -471,7 +649,7 @@ Start a fresh session in the selected profile. Run the bundled
 `ov-memory-doctor` skill and check the server, authentication, recall and effective
 capture setting. Keep diagnostics private. Confirm retrieval with a known
 non-sensitive resource. Package listing alone only confirms installation.
-If capture is enabled, test cross-session recall with synthetic content.
+Run the [cross-session check](#verify-memory-across-sessions) for the selected profile.
 
 To roll back, remove only a plugin installed during this setup. Choose the
 matching method for the affected profile.
@@ -501,7 +679,8 @@ install OpenViking.
 4. For remote classification, supply `OMNIROUTE_BASE_URL` and `OMNIROUTE_API_KEY`
    in the launch environment or `$DSH_HOME/.env`. Without them the plugin uses its
    local fallback. That classifier URL is separate from the coding-model provider.
-5. Optional model routing is off by default. To route eligible `omniroute/implement`
+5. For OmniRoute coding models, [fetch the catalog](#fetch-omniroute-models)
+   and refresh DSH before selecting a model. Routing is optional. To route eligible `omniroute/implement`
    tasks to `ask` / `implement` / `plan`, set `NDA_MODEL_ROUTING=1` or
    `modelRouting: true` on the `nda-harness` row, and confirm those aliases publish
    a positive context window. `NDA_MODEL_ROUTING=0` forces routing off. Manual
